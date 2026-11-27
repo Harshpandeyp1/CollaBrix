@@ -41,4 +41,15 @@ public interface PasswordResetTokenRepository extends JpaRepository<PasswordRese
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from PasswordResetToken t where t.expiresAt < :cutoff")
     int deleteExpiredBefore(@Param("cutoff") Instant cutoff);
+
+    // The atomic "claim". It marks the token used ONLY IF it is still unused and not
+    // expired, all in one statement, and returns the number of rows changed:
+    //   1 = we claimed it, we may proceed
+    //   0 = invalid, expired, or somebody else just used it
+    // This is the same rule as PasswordResetToken.isUsable(), enforced where it
+    // cannot be raced. The Java method stays as a readable early exit.
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update PasswordResetToken t set t.usedAt = :now "
+            + "where t.tokenHash = :hash and t.usedAt is null and t.expiresAt > :now")
+    int markUsedIfValid(@Param("hash") String hash, @Param("now") Instant now);
 }

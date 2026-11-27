@@ -27,7 +27,7 @@ public class AiController {
         this.aiPlanService = aiPlanService;
     }
 
-    // ---------- FEATURE 1: improve an idea's text (unchanged apart from requireUser) ----------
+    // ---------- FEATURE 1: improve an idea's text (unchanged) ----------
     @PostMapping("/improve-idea")
     public ResponseEntity<ImprovedIdeaDto> improveIdea(@RequestBody ImproveIdeaRequest request,
                                                        Authentication auth) {
@@ -35,20 +35,25 @@ public class AiController {
     }
 
     // ---------- FEATURE 2: turn a saved idea into a project plan ----------
-    // "{ideaId}" in the path is a placeholder. For /api/ai/ideas/5/plan, ideaId = 5.
-    // @PathVariable tells Spring to take that part of the URL and pass it in,
-    // converted to a Long. There is no @RequestBody: the idea's text is loaded from
-    // the database inside the service, never sent by the caller.
     @PostMapping("/ideas/{ideaId}/plan")
     public ResponseEntity<ProjectPlanDto> planFromIdea(@PathVariable Long ideaId,
                                                        Authentication auth) {
         return ResponseEntity.ok(aiPlanService.planFromIdea(requireUser(auth), ideaId));
     }
 
-    // We had the same "if (auth == null)" check in one method. Now two methods need it,
-    // so it moves into ONE private helper. That is the right moment to extract code:
-    // when you have written it twice, not before. If the rule ever changes, you edit
-    // one place. It returns the user's identity (their email) as a bonus.
+    // ---------- FEATURE 3: generate a plan from an existing project ----------
+    // Full route: POST /api/ai/projects/{projectId}/plan
+    // No @RequestBody — the project title and description come from the DB via projectId.
+    @PostMapping("/projects/{projectId}/plan")
+    public ResponseEntity<ProjectPlanDto> planFromProject(
+            @PathVariable Long projectId,
+            Authentication auth) {
+        return ResponseEntity.ok(
+                aiPlanService.planFromProject(requireUser(auth), projectId)
+        );
+    }
+
+    // Private helper: guard every endpoint. Returns the caller's email from the JWT.
     private String requireUser(Authentication auth) {
         if (auth == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please log in.");

@@ -11,6 +11,7 @@ import {
   Layers,
   BookmarkX,
   Share2,
+  ListChecks,
 } from "lucide-react";
 import { useState } from "react";
 import ShareModal from "./ShareModal";
@@ -57,6 +58,7 @@ const ProjectCard = ({
   onDelete,
   onViewInterests,
   onViewProject,
+  onGeneratePlan,
   onUnsave,
   unsaving = false,
   readOnly = false,
@@ -298,6 +300,20 @@ console.log("IS OWNER:", isOwner);
               </button>
             )}
           </div>
+          )}
+          {onGeneratePlan && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                onGeneratePlan(project);
+              }}
+              disabled={project?.id == null && project?._id == null}
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs font-semibold text-sky-700 transition hover:border-sky-300 hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-sky-900/70 dark:bg-sky-950/30 dark:text-sky-300 dark:hover:bg-sky-950/60"
+            >
+              <ListChecks size={15} />
+              Generate plan
+            </button>
           )}
         </div>
       </div>

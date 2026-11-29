@@ -131,14 +131,14 @@ const ShareModal = ({ open, onClose, itemType, itemId, itemTitle }) => {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center p-4"
       onClick={onClose}
     >
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-modal-title"
-        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
+        className="modal-panel max-h-[85vh] w-full max-w-lg overflow-y-auto p-5"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">

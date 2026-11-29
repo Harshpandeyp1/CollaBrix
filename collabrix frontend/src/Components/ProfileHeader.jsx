@@ -63,6 +63,28 @@ const ProfileHeader = ({ profile, onEdit, onProfileImageUpdated, onCoverImageUpd
   const canEditProfile = Boolean(
     onEdit || onProfileImageUpdated || onCoverImageUpdated
   );
+  const [uploadError, setUploadError] = useState("");
+
+  const getUploadErrorMessage = (error, imageType, file) => {
+    const responseData = error?.response?.data;
+    const message =
+      typeof responseData === "string"
+        ? responseData
+        : responseData?.message || responseData?.error;
+    const serverMessage = typeof message === "string" ? message : "";
+    const sizeInMb = (file.size / (1024 * 1024)).toFixed(1);
+    const sizeError =
+      error?.response?.status === 413 ||
+      /(?:file|image|upload|payload).*(?:size|large|limit|exceed)|(?:size|large|limit|exceed).*(?:file|image|upload|maximum|max)/i.test(
+        serverMessage
+      );
+
+    if (sizeError) {
+      return `This ${imageType} image (${sizeInMb} MB) exceeds the upload size limit. Please choose a smaller image.`;
+    }
+
+    return serverMessage || `Could not upload the ${imageType} image. Check the file size and try again.`;
+  };
 
   // ------------------------------------------------------
   // Object Destructuring
@@ -115,12 +137,14 @@ const ProfileHeader = ({ profile, onEdit, onProfileImageUpdated, onCoverImageUpd
     if (!file) return;
 
     try {
+      setUploadError("");
       setIsUploading(true);
       await uploadProfileImage(file);
       window.dispatchEvent(new Event("profile-updated"));
       onProfileImageUpdated?.();
     } catch (err) {
       console.error(err);
+      setUploadError(getUploadErrorMessage(err, "profile", file));
     } finally {
       setIsUploading(false);
       e.target.value = ""; // allow re-selecting the same file later
@@ -144,11 +168,13 @@ const ProfileHeader = ({ profile, onEdit, onProfileImageUpdated, onCoverImageUpd
     if (!file) return;
 
     try {
+      setUploadError("");
       setIsCoverUploading(true);
       await uploadCoverImage(file);
       onCoverImageUpdated?.();
     } catch (err) {
       console.error(err);
+      setUploadError(getUploadErrorMessage(err, "cover", file));
     } finally {
       setIsCoverUploading(false);
       e.target.value = ""; // allow re-selecting the same file later
@@ -339,6 +365,32 @@ const ProfileHeader = ({ profile, onEdit, onProfileImageUpdated, onCoverImageUpd
           )}
         </div>
       </div>
+
+      {uploadError && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="image-upload-error-title"
+          aria-describedby="image-upload-error-message"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+            <h2 id="image-upload-error-title" className="text-lg font-bold">
+              Image upload failed
+            </h2>
+            <p id="image-upload-error-message" className="mt-2 text-sm text-slate-600 dark:text-zinc-300">
+              {uploadError}
+            </p>
+            <button
+              type="button"
+              onClick={() => setUploadError("")}
+              className="mt-5 w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

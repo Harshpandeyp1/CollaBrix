@@ -8,6 +8,7 @@ import {
   X,
 } from "lucide-react";
 import api from "../../Services/api";
+import MemberPicker from "./MemberPicker";
 
 const Tasks = ({ projectId }) => {
 
@@ -614,9 +615,9 @@ const Tasks = ({ projectId }) => {
 
       {showModal && (
 
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+        <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center px-4">
 
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-900">
+          <div role="dialog" aria-modal="true" aria-label={editingTask ? "Edit task" : "Create task"} className="modal-panel max-h-[90dvh] w-full max-w-lg overflow-y-auto p-6">
 
             {/* MODAL HEADER */}
 
@@ -717,28 +718,17 @@ const Tasks = ({ projectId }) => {
               </div>
 
 
-              {/* ASSIGNED USER */}
-
-              <div>
-
-                <label className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                  Assigned User ID
-                </label>
-
-                <input
-                  type="number"
-                  name="assignedTo"
-                  value={form.assignedTo}
-                  onChange={handleChange}
-                  placeholder="Enter accepted member's user ID"
-                  className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-900 outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                />
-
-                <p className="mt-1 text-xs text-zinc-400">
-                  Leave empty if the task is not assigned.
-                </p>
-
-              </div>
+              <MemberPicker
+                projectId={projectId}
+                label="Assign to a Playground member"
+                selectedIds={form.assignedTo ? [String(form.assignedTo)] : []}
+                onChange={(memberIds) =>
+                  setForm((current) => ({
+                    ...current,
+                    assignedTo: memberIds[0] ?? "",
+                  }))
+                }
+              />
 
 
               {/* BUTTONS */}

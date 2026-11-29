@@ -1,8 +1,7 @@
 
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import { getProfileImageUrl } from "../Services/Profile.js";
-import { API_BASE_URL } from "../Services/api.js";
+import api from "../Services/api.js";
 
 const PeopleMayKnow = () => {
   const [people, setPeople] = useState([]);
@@ -51,14 +50,7 @@ const PeopleMayKnow = () => {
     }
 
     try {
-      const response = await axios.get(
-        `${API_BASE_URL}/users/suggestion`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await api.get("/users/suggestion");
 
       setPeople(
         Array.isArray(response.data)
@@ -113,17 +105,9 @@ const PeopleMayKnow = () => {
 
     try {
 
-      await axios.post(
-        `${API_BASE_URL}/connections/request`,
-        {
-          receiverId: id,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      await api.post("/connections/request", {
+        receiverId: id,
+      });
 
       setSentRequests((prev) => ({
         ...prev,

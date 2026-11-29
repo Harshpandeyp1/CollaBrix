@@ -2,13 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import ThemeTransition from './ThemeTransition';
 import { getProfile, getProfileImageUrl } from '../Services/Profile.js';
-import { API_BASE_URL } from '../Services/api.js';
+import { getUnreadNotifications } from '../Services/Notification.js';
+import api from '../Services/api.js';
 
 const DashboardNavbar = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
   const [currentUser, setCurrentUser] = useState(null);
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -33,6 +35,35 @@ const DashboardNavbar = () => {
     return () => {
       active = false;
       window.removeEventListener('profile-updated', loadProfile);
+    };
+  }, [location.pathname]);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadUnreadNotifications = async () => {
+      if (!localStorage.getItem('token')) {
+        setUnreadNotificationCount(0);
+        return;
+      }
+
+      try {
+        const unreadNotifications = await getUnreadNotifications();
+        if (!Array.isArray(unreadNotifications)) {
+          throw new Error('Unread notifications response must be an array.');
+        }
+        if (active) setUnreadNotificationCount(unreadNotifications.length);
+      } catch (error) {
+        console.error('Failed to load unread notifications:', error);
+      }
+    };
+
+    loadUnreadNotifications();
+    window.addEventListener('notifications-updated', loadUnreadNotifications);
+
+    return () => {
+      active = false;
+      window.removeEventListener('notifications-updated', loadUnreadNotifications);
     };
   }, [location.pathname]);
 
@@ -88,22 +119,10 @@ const DashboardNavbar = () => {
 
         setSearchLoading(true);
 
-        const token = localStorage.getItem('token');
-
-        const response = await fetch(
-          `${API_BASE_URL}/search?q=${encodeURIComponent(searchQuery)}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`
-            }
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || 'Search failed');
-        }
+        const response = await api.get('/search', {
+          params: { q: searchQuery },
+        });
+        const data = response.data;
 
         setSearchResults({
           users: data.users || [],
@@ -142,7 +161,7 @@ const DashboardNavbar = () => {
 
     localStorage.removeItem('token');
 
-    navigate('/login');
+    navigate('/', { replace: true });
 
   };
 
@@ -817,7 +836,14 @@ const DashboardNavbar = () => {
                   `}
                 >
 
-                  {item.icon}
+                  <span className="relative inline-flex">
+                    {item.icon}
+                    {item.id === 'notifications' && unreadNotificationCount > 0 && (
+                      <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white dark:ring-zinc-950">
+                        {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+                      </span>
+                    )}
+                  </span>
 
                   <span className="
                     text-[10px]

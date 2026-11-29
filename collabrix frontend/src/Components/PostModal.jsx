@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Sparkles } from "lucide-react";
 import { createPost, updatePost } from "../Services/Post";
+import { aiErrorMessage, improveIdea } from "../Services/aiService";
 
 const STATUS_OPTIONS = [
   { value: "IDEA", label: "Idea" },
@@ -10,6 +12,10 @@ const STATUS_OPTIONS = [
 
 const PostModal = ({ open, onClose, onSave, post }) => {
   const [errorMessage, setErrorMessage] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
+  const [suggestion, setSuggestion] = useState(null);
+  const restructureRequest = useRef(0);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -26,6 +32,12 @@ const PostModal = ({ open, onClose, onSave, post }) => {
   });
 
   useEffect(() => {
+    restructureRequest.current += 1;
+    setErrorMessage("");
+    setAiError("");
+    setSuggestion(null);
+    setAiLoading(false);
+
     if (post) {
       setFormData({
         title: post.title || "",
@@ -55,13 +67,53 @@ const PostModal = ({ open, onClose, onSave, post }) => {
         tags: "",
       });
     }
-  }, [post]);
+  }, [open, post]);
 
   const handleChange = (e) => {
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
     }));
+  };
+
+  const handleRestructure = async () => {
+    if (aiLoading) return;
+    if (!formData.title.trim() && !formData.description.trim()) {
+      setAiError("Write a rough idea first, then restructure it.");
+      return;
+    }
+
+    const requestId = ++restructureRequest.current;
+    setAiLoading(true);
+    setAiError("");
+    setSuggestion(null);
+
+    try {
+      const result = await improveIdea({
+        title: formData.title,
+        description: formData.description,
+      });
+      if (requestId !== restructureRequest.current) return;
+      setSuggestion(result);
+    } catch (error) {
+      if (requestId !== restructureRequest.current) return;
+      console.error("Idea restructure failed:", error);
+      setAiError(aiErrorMessage(error));
+    } finally {
+      if (requestId === restructureRequest.current) {
+        setAiLoading(false);
+      }
+    }
+  };
+
+  const applySuggestion = () => {
+    setFormData((current) => ({
+      ...current,
+      title: (suggestion?.title ?? "").slice(0, 150),
+      description: (suggestion?.description ?? "").slice(0, 2000),
+    }));
+    setSuggestion(null);
+    setAiError("");
   };
 
   const convertToArray = (value) =>
@@ -108,9 +160,9 @@ const PostModal = ({ open, onClose, onSave, post }) => {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex justify-center items-center p-5">
+    <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-5">
 
-      <div className="bg-white rounded-2xl w-full max-w-3xl p-6 max-h-[90vh] overflow-y-auto dark:bg-black ">
+      <div role="dialog" aria-modal="true" aria-label={post ? "Edit idea" : "Share an idea"} className="modal-panel w-full max-w-3xl p-6 max-h-[90vh] overflow-y-auto">
 
         <h2 className="text-2xl font-bold mb-6">
           {post ? "Edit Idea" : "Share an Idea"}
@@ -130,15 +182,66 @@ const PostModal = ({ open, onClose, onSave, post }) => {
             required
           />
 
-          <textarea
-            name="description"
-            placeholder="Describe your idea..."
-            rows={5}
-            value={formData.description}
-            onChange={handleChange}
-            className="w-full border rounded-xl p-3"
-            required
-          />
+          <div>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="post-idea-description" className="text-sm font-semibold text-slate-700 dark:text-zinc-300">
+                Describe your idea
+              </label>
+              <button
+                type="button"
+                onClick={handleRestructure}
+                disabled={aiLoading}
+                className="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-violet-600 to-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-violet-700 hover:to-indigo-700 disabled:cursor-wait disabled:opacity-60"
+              >
+                <Sparkles size={14} />
+                {aiLoading ? "Restructuring..." : "Restructure with AI"}
+              </button>
+            </div>
+            <textarea
+              id="post-idea-description"
+              name="description"
+              placeholder="Describe your idea..."
+              rows={5}
+              value={formData.description}
+              onChange={handleChange}
+              className="w-full border rounded-xl p-3"
+              required
+            />
+            {aiError && (
+              <p role="alert" className="mt-2 text-sm text-rose-600 dark:text-rose-400">
+                {aiError}
+              </p>
+            )}
+            {suggestion && (
+              <div className="mt-3 rounded-2xl border border-violet-200 bg-violet-50/80 p-4 dark:border-violet-900 dark:bg-violet-950/20">
+                <p className="text-xs font-semibold uppercase tracking-wide text-violet-700 dark:text-violet-300">
+                  Suggested restructure
+                </p>
+                <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
+                  {suggestion.title}
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700 dark:text-zinc-300">
+                  {suggestion.description}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={applySuggestion}
+                    className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-violet-700"
+                  >
+                    Apply restructure
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSuggestion(null)}
+                    className="rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-600 transition hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  >
+                    Discard
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
 
           <input
             name="techStack"

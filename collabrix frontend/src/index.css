@@ -442,20 +442,55 @@ html.dark :is(input, textarea, select)::placeholder {
 }
 
 html.dark .light-mode-page {
-  color-scheme: light;
+  color-scheme: dark;
+  background-color: #09090b !important;
+  color: #f4f4f5;
 }
 
 html.dark .light-mode-page :is(input, textarea, select) {
-  color-scheme: light;
-  background-color: #fff;
-  border-color: #cbd5e1;
-  color: #0f172a;
-  caret-color: #0f172a;
+  color-scheme: dark;
+  background-color: #18181b;
+  border-color: #52525b;
+  color: #fff;
+  caret-color: #fff;
 }
 
 html.dark .light-mode-page :is(input, textarea, select)::placeholder {
-  color: #94a3b8;
+  color: #a1a1aa;
   opacity: 1;
+}
+
+html.dark .light-mode-page :is(
+  [class~="bg-white"],
+  [class~="bg-white/80"],
+  [class~="bg-white/85"],
+  [class~="bg-[#f8fafc]"],
+  [class~="bg-slate-50"],
+  [class~="bg-slate-100"],
+  [class~="bg-[#FDFBD4]"],
+  [class~="bg-[#E3F0A3]"]
+) {
+  background-color: #18181b !important;
+}
+
+html.dark .light-mode-page :is(
+  [class~="text-slate-900"],
+  [class~="text-slate-800"],
+  [class~="text-slate-700"],
+  [class~="text-slate-600"],
+  [class~="text-slate-500"]
+) {
+  color: #d4d4d8 !important;
+}
+
+html.dark .light-mode-page :is(
+  [class~="border-slate-100"],
+  [class~="border-slate-200"],
+  [class~="border-slate-300"],
+  [class~="border-white/80"],
+  [class~="border-amber-900/20"]
+) {
+  border-color: #3f3f46 !important;
 }
 
 html:not(.dark) .navbar-search input {
@@ -493,5 +528,102 @@ html.dark .navbar-search input::placeholder {
 @media (min-width: 768px) {
   .landing-nav-links {
     display: flex;
+  }
+}
+
+.modal-backdrop {
+  background-color: rgb(2 6 23 / 68%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.modal-panel {
+  border: 1px solid rgb(226 232 240 / 88%);
+  border-radius: 1.5rem;
+  background: linear-gradient(155deg, #fff 0%, #f8fafc 100%);
+  box-shadow:
+    0 32px 80px rgb(2 6 23 / 24%),
+    0 8px 24px rgb(2 6 23 / 10%);
+  animation: modal-enter 180ms ease-out both;
+}
+
+html.dark .modal-panel {
+  border-color: rgb(82 82 91 / 78%);
+  background: linear-gradient(155deg, #18181b 0%, #09090b 100%);
+  box-shadow:
+    0 32px 90px rgb(0 0 0 / 60%),
+    0 8px 24px rgb(0 0 0 / 35%);
+}
+
+.modal-panel :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not([type="color"]),
+  textarea,
+  select
+) {
+  border-color: #cbd5e1;
+  border-radius: 0.75rem;
+  background-color: #fff;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+html.dark .modal-panel :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not([type="color"]),
+  textarea,
+  select
+) {
+  border-color: #52525b;
+  background-color: #18181b;
+}
+
+.modal-panel :is(input, textarea, select):focus-visible {
+  border-color: #6366f1;
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(99 102 241 / 16%);
+}
+
+html.dark .modal-panel :is(input, textarea, select):focus-visible {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 4px rgb(129 140 248 / 22%);
+}
+
+.modal-panel :is(h1, h2, h3) {
+  color: #0f172a;
+}
+
+html.dark .modal-panel :is(h1, h2, h3) {
+  color: #f8fafc;
+}
+
+.modal-panel label {
+  color: #475569;
+}
+
+html.dark .modal-panel label {
+  color: #d4d4d8;
+}
+
+.modal-panel button:focus-visible,
+.modal-panel a:focus-visible {
+  outline: 3px solid rgb(99 102 241 / 48%);
+  outline-offset: 3px;
+}
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-panel {
+    animation: none;
   }
 }

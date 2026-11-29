@@ -6,6 +6,7 @@ import ProjectCard from "../Components/ProjectCard.jsx";
 import ProjectInterestModal from "../Components/ProjectInterestModal.jsx";
 import ProjectModal from "../Components/ProjectModal.jsx";
 import ProjectDetailModal from "../Components/ProjectDetailModal";
+import FeedAiModal from "../Components/FeedAiModal.jsx";
 import { BookmarkCheck } from "lucide-react";
 import { getSavedProjects, unsaveProject } from "../Services/Project.js";
 const Project = () => {
@@ -17,6 +18,7 @@ const Project = () => {
   const [unsavingIds, setUnsavingIds] = useState({});
   const [activeTab, setActiveTab] = useState("mine");
   const [selectedProject, setSelectedProject] = useState(null);
+  const [planProject, setPlanProject] = useState(null);
   const [interestModalOpen, setInterestModalOpen] = useState(false);
   const [projectModalOpen, setProjectModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
@@ -250,6 +252,7 @@ const Project = () => {
                 onDelete={activeTab === "mine" ? () => handleDelete(project.id ?? project._id) : undefined}
                 onViewInterests={activeTab === "mine" ? () => handleViewInterests(project) : undefined}
                 onViewProject={handleViewProject}
+                onGeneratePlan={activeTab === "mine" ? setPlanProject : undefined}
                 onUnsave={activeTab === "saved" ? () => handleUnsaveProject(project) : undefined}
                 unsaving={unsavingIds[project.id ?? project._id]}
               />
@@ -290,6 +293,16 @@ const Project = () => {
         setSelectedProject(null);
       }}
     />
+    {planProject && (
+      <FeedAiModal
+        key={`project-plan-${planProject.id ?? planProject._id}`}
+        item={planProject}
+        isProject
+        canEdit={false}
+        mode="plan"
+        onClose={() => setPlanProject(null)}
+      />
+    )}
     </>
   );
 };

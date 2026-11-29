@@ -7,10 +7,12 @@ import Files from "../Components/Playground/Files";
 import GitHub from "../Components/Playground/GitHub";
 import PlaygroundSettings from "../Components/Playground/Settings";
 import Members from "../Components/Playground/Members";
+import Milestones from "../Components/Playground/Milestones";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   FolderGit2,
   Code2,
+  CalendarDays,
   MessageSquare,
   CheckSquare,
   Lightbulb,
@@ -34,6 +36,7 @@ import api from "../Services/api";
 const TAB_CONFIG = [
   { name: "Overview", icon: Layers, desc: "Project summary & details" },
   { name: "Discussion", icon: MessageSquare, desc: "Team chat & threads" },
+  { name: "Milestones", icon: CalendarDays, desc: "Project goals & due dates" },
   { name: "Tasks", icon: CheckSquare, desc: "Sprint backlog & cards" },
   { name: "Ideas", icon: Lightbulb, desc: "Brainstorming board" },
   { name: "Files", icon: FileText, desc: "Shared docs & assets" },
@@ -325,6 +328,12 @@ const PlaygroundDetail = () => {
                 <Discussion projectId={projectId} />
               ) : activeTab === "Tasks" ? (
                 <Tasks projectId={projectId} />
+              ) : activeTab === "Milestones" ? (
+                <Milestones
+                  projectId={projectId}
+                  ownerId={project.ownerId ?? project.ownerUserId ?? project.owner?.id}
+                  ownerUsername={project.ownerUsername ?? project.owner?.username}
+                />
               ) : activeTab === "Activity" ? (
                 <PlaygroundActivity projectId={projectId} />
               ) : 

@@ -8,7 +8,6 @@ import {
   Bookmark,
   BookmarkCheck,
   Sparkles,
-  ListChecks,
 } from "lucide-react";
 import {
   getIdeas,
@@ -19,7 +18,6 @@ import {
 } from "../../Services/Ideas";
 import { getProfileImageUrl } from "../../Services/Profile.js";
 import { improveIdea, aiErrorMessage } from "../../Services/aiService";
-import PlanModal from "../../Pages/PlanModel";
 
 const getIdeaId = (idea) => idea.id ?? idea._id;
 
@@ -57,7 +55,6 @@ const Ideas = ({ projectId }) => {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState("");          // shown INSIDE the modal
   const [suggestion, setSuggestion] = useState(null);  // null = nothing suggested
-  const [planIdea, setPlanIdea] = useState(null);      // null = plan modal closed
 
   // Counter used to ignore stale answers (see handleImprove).
   const improveReq = useRef(0);
@@ -364,27 +361,7 @@ const Ideas = ({ projectId }) => {
     }
   };
 
-  const handleImprove = () => requestImprovement(form);
-
-  const handleRestructureIdea = (idea) => {
-    if (getIdeaId(idea) == null) {
-      setError("This idea cannot be updated because it has no ID.");
-      return;
-    }
-
-    resetAi();
-    setEditingIdea(idea);
-    setForm({
-      title: idea.title || "",
-      description: idea.description || "",
-    });
-    setError("");
-    setShowModal(true);
-    requestImprovement(
-      { title: idea.title || "", description: idea.description || "" },
-      true
-    );
-  };
+  const handleRestructure = () => requestImprovement(form);
 
   const acceptSuggestion = () => {
 
@@ -395,19 +372,6 @@ const Ideas = ({ projectId }) => {
 
     setSuggestion(null);
   };
-
-  const renderPlanButton = (idea) => (
-    <button
-      type="button"
-      onClick={() => setPlanIdea(idea)}
-      className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white"
-      title="Turn into a project plan"
-      aria-label={`Generate a plan from ${idea.title || "this idea"}`}
-    >
-      <ListChecks size={16} />
-    </button>
-  );
-
 
   // ==========================================
   // LOADING
@@ -679,25 +643,6 @@ const Ideas = ({ projectId }) => {
 
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => handleRestructureIdea(idea)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700 transition hover:border-violet-300 hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 dark:border-violet-900/70 dark:bg-violet-950/30 dark:text-violet-300 dark:hover:bg-violet-950/60"
-                >
-                  <Sparkles size={15} />
-                  Restructure with AI
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPlanIdea(idea)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 transition hover:border-sky-300 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 dark:border-sky-900/70 dark:bg-sky-950/30 dark:text-sky-300 dark:hover:bg-sky-950/60"
-                >
-                  <ListChecks size={15} />
-                  Generate a plan
-                </button>
-              </div>
-
             </div>
 
           ))}
@@ -713,9 +658,9 @@ const Ideas = ({ projectId }) => {
 
       {showModal && (
 
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/55 px-4 py-6 backdrop-blur-sm">
+        <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-4 py-6">
 
-          <div className="w-full max-w-lg rounded-3xl border border-white/70 bg-white p-6 shadow-2xl shadow-slate-950/20 dark:border-zinc-700 dark:bg-zinc-900">
+          <div role="dialog" aria-modal="true" aria-label={editingIdea ? "Edit idea" : "Create idea"} className="modal-panel max-h-[90dvh] w-full max-w-lg overflow-y-auto p-6">
 
             {/* MODAL HEADER */}
 
@@ -809,12 +754,12 @@ const Ideas = ({ projectId }) => {
 
                 <button
                   type="button"
-                  onClick={handleImprove}
+                  onClick={handleRestructure}
                   disabled={aiLoading}
                   className="flex items-center gap-2 rounded-xl bg-linear-to-r from-violet-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-500/20 transition hover:-translate-y-0.5 hover:from-violet-700 hover:to-indigo-700 disabled:cursor-wait disabled:opacity-60"
                 >
-                  <Sparkles size={16} className="text-purple-500" />
-                  {aiLoading ? "Improving..." : "Improve with AI"}
+                  <Sparkles size={16} />
+                  {aiLoading ? "Restructuring..." : "Restructure with AI"}
                 </button>
 
                 {aiError && (
@@ -842,7 +787,7 @@ const Ideas = ({ projectId }) => {
                         onClick={acceptSuggestion}
                         className="rounded-lg bg-purple-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-purple-700"
                       >
-                        Use this
+                        Apply restructure
                       </button>
                       <button
                         type="button"
@@ -901,9 +846,9 @@ const Ideas = ({ projectId }) => {
 
       {showSavedModal && (
 
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+        <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center px-4">
 
-          <div className="flex max-h-[80vh] w-full max-w-lg flex-col rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-900">
+          <div role="dialog" aria-modal="true" aria-label="Saved ideas" className="modal-panel flex max-h-[80vh] w-full max-w-lg flex-col p-6">
 
             {/* MODAL HEADER */}
 
@@ -981,7 +926,6 @@ const Ideas = ({ projectId }) => {
                       >
                         <BookmarkCheck size={16} />
                       </button>
-                      {renderPlanButton(idea)}
                     </div>
 
                   </div>
@@ -996,12 +940,6 @@ const Ideas = ({ projectId }) => {
 
         </div>
 
-      )}
-
-      {/* PLAN MODAL. It exists only while planIdea is set, so closing it destroys
-          its state and the next idea starts fresh. */}
-      {planIdea && (
-        <PlanModal idea={planIdea} onClose={() => setPlanIdea(null)} />
       )}
 
     </div>

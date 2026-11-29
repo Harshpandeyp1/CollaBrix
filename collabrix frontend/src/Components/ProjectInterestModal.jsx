@@ -180,15 +180,17 @@ useEffect(() => {
   return (
 
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Interested people for ${project?.title || "project"}`}
       className="
+        modal-backdrop
         fixed
         inset-0
         z-50
         flex
         items-center
         justify-center
-        bg-black/50
-        backdrop-blur-sm
         p-4
       "
       onClick={onClose}
@@ -196,17 +198,12 @@ useEffect(() => {
 
       <div
         className="
+          modal-panel
           w-full
           max-w-lg
-          max-h-[80vh]
+          max-h-[90dvh]
           overflow-hidden
-          rounded-2xl
-          bg-white
           dark:bg-zinc-900
-          shadow-2xl
-          border
-          border-slate-200
-          dark:border-zinc-700
         "
         onClick={(e) =>
           e.stopPropagation()

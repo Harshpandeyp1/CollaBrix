@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import Login from './Pages/Login'
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
 import Landing from './Pages/Landing'
 import './App.css'
 import Mainpage from './Pages/Mainpage'
@@ -25,13 +25,19 @@ function App() {
  )
 }
 
+function RequireAuth() {
+ return localStorage.getItem('token')
+   ? <Outlet />
+   : <Navigate to="/" replace />
+}
+
 function AppRoutes() {
  const { pathname } = useLocation()
- const isPublicPage = ["/", "/login", "/explore"].includes(pathname.toLowerCase())
+ const isPublicPage = ["/", "/login", "/explore", "/reset-password"].includes(pathname.toLowerCase())
  const isAuthenticatedPage = !isPublicPage
 
  useEffect(() => {
-   const darkMode = isAuthenticatedPage && localStorage.getItem('theme') !== 'light'
+   const darkMode = localStorage.getItem('theme') !== 'light'
    document.documentElement.classList.toggle('dark', darkMode)
    document.documentElement.style.colorScheme = darkMode ? 'dark' : 'light'
  }, [isAuthenticatedPage])
@@ -42,21 +48,24 @@ function AppRoutes() {
        <Route path="/" element={<Landing />} />
        <Route path="/explore" element={<Explore />} />
        <Route path="/login" element={<Login />} />
-       <Route path="/mainpage" element={<Mainpage />} />
-       <Route path="/ideas" element={<Ideas />} />
-       <Route path="/saved-ideas" element={<SavedIdeas />} />
-       <Route path="/saved-projects" element={<SavedProjects />} />
-       <Route path="/Profile" element={<ProfilePage />} />
-       <Route path="/Connection" element={<Connection />} />
-       <Route path="/notification" element={<Navigate to="/notifications" replace />} />
-       <Route path="/notifications" element={<Notifications />} />
-       <Route path="/Project" element={<Project />} />
-       <Route path="/Messages" element={<Messages />} />
-       <Route path="/posts/:itemId" element={<SharedItemPage itemType="POST" />} />
-       <Route path="/projects/:itemId" element={<SharedItemPage itemType="PROJECT" />} />
-       <Route path="/Playground" element={<Playground />} />
-       <Route path="/profile/:userId" element={<OtherProfile />} />
-       <Route path="/playground/:projectId" element={<PlaygroundDetail />} />
+       <Route path="/reset-password" element={<Login />} />
+       <Route element={<RequireAuth />}>
+         <Route path="/mainpage" element={<Mainpage />} />
+         <Route path="/ideas" element={<Ideas />} />
+         <Route path="/saved-ideas" element={<SavedIdeas />} />
+         <Route path="/saved-projects" element={<SavedProjects />} />
+         <Route path="/Profile" element={<ProfilePage />} />
+         <Route path="/Connection" element={<Connection />} />
+         <Route path="/notification" element={<Navigate to="/notifications" replace />} />
+         <Route path="/notifications" element={<Notifications />} />
+         <Route path="/Project" element={<Project />} />
+         <Route path="/Messages" element={<Messages />} />
+         <Route path="/posts/:itemId" element={<SharedItemPage itemType="POST" />} />
+         <Route path="/projects/:itemId" element={<SharedItemPage itemType="PROJECT" />} />
+         <Route path="/Playground" element={<Playground />} />
+         <Route path="/profile/:userId" element={<OtherProfile />} />
+         <Route path="/playground/:projectId" element={<PlaygroundDetail />} />
+       </Route>
      </Routes>
    </div>
  )

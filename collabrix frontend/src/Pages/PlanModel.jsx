@@ -57,7 +57,10 @@ const PlanModal = ({ idea, onClose }) => {
 
     } catch (err) {
 
-      console.error("PLAN ERROR:", err);     // full detail for YOU, in the browser console
+      console.error("PLAN ERROR:", {
+        status: err.response?.status,
+        message: err.response?.data?.message ?? err.message,
+      });
 
       setError(aiErrorMessage(err));         // friendly sentence for the USER
       setStatus("error");
@@ -79,9 +82,9 @@ const PlanModal = ({ idea, onClose }) => {
 
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/55 px-4 py-6 backdrop-blur-sm">
+    <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-4 py-6">
 
-      <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-3xl border border-white/70 bg-white p-6 shadow-2xl shadow-slate-950/20 dark:border-zinc-700 dark:bg-zinc-900">
+      <div role="dialog" aria-modal="true" aria-label="Project plan" className="modal-panel flex max-h-[85vh] w-full max-w-2xl flex-col p-6">
 
         {/* HEADER */}
 

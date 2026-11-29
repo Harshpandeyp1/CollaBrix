@@ -90,8 +90,8 @@ const EducationModal = ({ open, onClose, onSave, education }) => {
 
   return (
     <ModalPortal>
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-      <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white p-6 shadow-lg dark:bg-black">
+    <div className="modal-backdrop fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto p-4">
+      <div role="dialog" aria-modal="true" aria-label={education ? "Edit education" : "Add education"} className="modal-panel flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden p-6">
 
         <h2 className="mb-4 shrink-0 text-xl font-bold text-gray-900">
           {education ? "Edit Education" : "Add Education"}

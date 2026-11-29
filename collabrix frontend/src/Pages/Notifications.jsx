@@ -87,6 +87,7 @@ const handleNotificationClick = (notification) => {
           n.id === notificationId ? { ...n, read: true } : n
         )
       );
+      window.dispatchEvent(new Event("notifications-updated"));
     } catch (error) {
       console.error("Error marking notification as read:", error);
     } finally {
@@ -105,6 +106,7 @@ const handleNotificationClick = (notification) => {
       // Optimistic update
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
       await Promise.all(unread.map((n) => markNotificationAsRead(n.id)));
+      window.dispatchEvent(new Event("notifications-updated"));
     } catch (error) {
       console.error("Error marking all as read:", error);
       fetchNotifications(); // Revert state on failure

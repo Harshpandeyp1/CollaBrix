@@ -202,7 +202,6 @@ const Mainpage = () => {
               projects={projects}
               loading={loadingPosts}
               onPostDeleted={refreshDashboardContent}
-              onFeedUpdated={refreshDashboardContent}
             />
 
             </section>

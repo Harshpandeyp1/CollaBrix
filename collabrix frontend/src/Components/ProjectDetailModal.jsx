@@ -95,12 +95,12 @@ const ProjectDetailModal = ({ project, open, onClose }) => {
       aria-modal="true"
       aria-labelledby="modal-project-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
     >
       {/* Modal Dialog Card */}
       <div
         onClick={(e) => e.stopPropagation()} // Stop click from closing modal when clicking inside card
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl transition-all dark:border-zinc-800 dark:bg-zinc-900"
+        className="modal-panel relative max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6 transition-all"
       >
         {/* Header: Title, Status Badges & Close Button */}
         <div className="flex items-start justify-between gap-4">

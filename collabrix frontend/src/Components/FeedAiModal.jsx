@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Check, Copy, ListChecks, LoaderCircle, Sparkles, X } from "lucide-react";
-import { aiErrorMessage, improveIdea, planFromIdea } from "../Services/aiService";
+import { aiErrorMessage, improveIdea, planFromIdea, planFromProject } from "../Services/aiService";
 import { updatePost } from "../Services/Post";
 import { updateProject } from "../Services/Project";
 
@@ -56,7 +56,9 @@ const FeedAiModal = ({ item, isProject, canEdit, mode, onClose, onUpdated }) => 
           throw new Error("This feed item has no ID, so a plan cannot be generated.");
         }
 
-        const result = await planFromIdea(contentId);
+        const result = isProject
+          ? await planFromProject(contentId)
+          : await planFromIdea(contentId);
         setPlan(result);
       } else {
         const result = await improveIdea({
@@ -69,7 +71,10 @@ const FeedAiModal = ({ item, isProject, canEdit, mode, onClose, onUpdated }) => 
 
       setStatus("done");
     } catch (requestError) {
-      console.error("Feed AI request failed:", requestError);
+      console.error("Feed AI request failed:", {
+        status: requestError.response?.status,
+        message: requestError.response?.data?.message ?? requestError.message,
+      });
       setError(
         requestError.message?.startsWith("This feed item") ||
           requestError.message?.startsWith("This project")
@@ -144,12 +149,12 @@ const FeedAiModal = ({ item, isProject, canEdit, mode, onClose, onUpdated }) => 
   const isPlan = mode === "plan";
 
   return (
-    <div className="fixed inset-0 z-[1100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm">
+    <div className="modal-backdrop fixed inset-0 z-[1100] flex items-center justify-center overflow-y-auto p-4">
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="feed-ai-title"
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/70 bg-white shadow-2xl shadow-slate-950/30 dark:border-zinc-700 dark:bg-zinc-900"
+        className="modal-panel flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden"
       >
         <header className="flex items-start justify-between gap-4 border-b border-slate-100 bg-linear-to-r from-sky-50 to-violet-50 px-6 py-5 dark:border-zinc-800 dark:from-sky-950/30 dark:to-violet-950/30">
           <div className="flex items-start gap-3">

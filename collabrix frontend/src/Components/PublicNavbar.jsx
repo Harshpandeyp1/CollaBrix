@@ -1,11 +1,24 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const PublicNavbar = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [darkMode, setDarkMode] = useState(() =>
+    document.documentElement.classList.contains("dark")
+  );
   const sectionHref = (section) =>
     pathname === "/" ? `#${section}` : `/#${section}`;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", darkMode);
+    root.style.colorScheme = darkMode ? "dark" : "light";
+    root.style.backgroundColor = darkMode ? "#000000" : "";
+    document.body.style.backgroundColor = darkMode ? "#000000" : "";
+    localStorage.setItem("theme", darkMode ? "dark" : "light");
+  }, [darkMode]);
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-amber-900/20 bg-[#E3F0A3] px-4 py-3.5 shadow-sm shadow-amber-900/10 backdrop-blur-md md:px-8">
@@ -45,6 +58,15 @@ const PublicNavbar = () => {
         </ul>
 
         <div className="flex items-center space-x-3">
+          <button
+            type="button"
+            onClick={() => setDarkMode((mode) => !mode)}
+            className="grid h-9 w-9 place-items-center rounded-lg text-slate-700 transition-colors hover:bg-black/5 dark:text-zinc-200 dark:hover:bg-white/10"
+            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+            title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
           <button
             type="button"
             onClick={() => navigate("/login")}

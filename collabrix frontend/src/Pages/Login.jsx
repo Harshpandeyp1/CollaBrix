@@ -1,16 +1,49 @@
-import React, { useState } from 'react'
+import React, { useEffect, useLayoutEffect, useState } from 'react'
 import api from '../Services/api'
-import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Eye, EyeOff, Moon, Sun } from 'lucide-react'
 
 const Login = () => {
+  const location = useLocation()
+  const isResetRoute = location.pathname.toLowerCase() === '/reset-password'
+  const [authMode, setAuthMode] = useState(isResetRoute ? 'reset' : 'login')
   const [email, setEmail] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [resetToken, setResetToken] = useState(() => new URLSearchParams(window.location.search).get('token') || '')
   const [showPassword, setShowPassword] = useState(false)
-  const [isLogin, setIsLogin] = useState(true)
+  const [darkMode, setDarkMode] = useState(() =>
+    document.documentElement.classList.contains('dark')
+  )
   const [errorMessage, setErrorMessage] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
   const navigate = useNavigate()
+  const isLogin = authMode === 'login'
+  const isSignup = authMode === 'signup'
+  const isForgotPassword = authMode === 'forgot'
+  const isResetPassword = authMode === 'reset'
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('dark', darkMode)
+    root.style.colorScheme = darkMode ? 'dark' : 'light'
+    root.style.backgroundColor = darkMode ? '#000000' : ''
+    document.body.style.backgroundColor = darkMode ? '#000000' : ''
+    localStorage.setItem('theme', darkMode ? 'dark' : 'light')
+  }, [darkMode])
+
+  useLayoutEffect(() => {
+    if (isResetRoute && new URLSearchParams(location.search).has('token')) {
+      window.history.replaceState(window.history.state, '', location.pathname)
+    }
+  }, [isResetRoute, location.pathname, location.search])
+
+  const changeAuthMode = (mode) => {
+    setAuthMode(mode)
+    setErrorMessage('')
+    setSuccessMessage('')
+  }
 
   const handleSubmit = async (data) => {
     data.preventDefault();
@@ -38,6 +71,50 @@ const Login = () => {
         });
     }
   };
+
+  const handleForgotPassword = async (data) => {
+    data.preventDefault()
+    setErrorMessage('')
+    setSuccessMessage('')
+    try {
+      const response = await api.post('/auth/forgot-password', { email })
+      setSuccessMessage(response.data.message || 'If an account exists for that email, we have sent a reset link.')
+    } catch (error) {
+      setErrorMessage(error?.response?.data?.message || error?.message || 'Unable to send a password reset email. Please try again.')
+    }
+  }
+
+  const handleResetPassword = async (data) => {
+    data.preventDefault()
+    setErrorMessage('')
+    setSuccessMessage('')
+    if (!resetToken) {
+      setErrorMessage('This password reset link is invalid or has expired. Request a new reset link.')
+      return
+    }
+    if (password.length < 8) {
+      setErrorMessage('Password must be at least 8 characters.')
+      return
+    }
+    if (password !== confirmPassword) {
+      setErrorMessage('Passwords do not match.')
+      return
+    }
+    try {
+      const response = await api.post('/auth/reset-password', {
+        token: resetToken,
+        newPassword: password,
+      })
+      setSuccessMessage(response.data.message || 'Your password has been updated. You can now log in.')
+      setPassword('')
+      setConfirmPassword('')
+      setResetToken('')
+      navigate('/login', { replace: true })
+      setAuthMode('login')
+    } catch (error) {
+      setErrorMessage(error?.response?.data?.message || error?.message || 'Unable to reset your password. Request a new reset link.')
+    }
+  }
 
   const handleSignup = async (data) => {
     data.preventDefault();
@@ -69,6 +146,15 @@ const Login = () => {
 
   return (
     <div className="light-mode-page relative min-h-screen items-center justify-center flex overflow-hidden bg-[#FDFBD4] p-4">
+      <button
+        type="button"
+        onClick={() => setDarkMode((mode) => !mode)}
+        className="fixed right-4 top-4 z-20 grid h-10 w-10 place-items-center rounded-lg border border-slate-200 bg-white/80 text-slate-700 shadow-sm transition-colors hover:bg-white dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+        aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+      >
+        {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+      </button>
 
       {/* ===== Background design (decorative only) ===== */}
       <style>{`
@@ -140,7 +226,7 @@ const Login = () => {
 
       {/* Form Container */}
       <form 
-        onSubmit={isLogin ? handleSubmit : handleSignup}
+        onSubmit={isLogin ? handleSubmit : isSignup ? handleSignup : isForgotPassword ? handleForgotPassword : handleResetPassword}
         className="relative z-10 w-full max-w-md bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-slate-200 flex flex-col gap-6 animate-[fadeIn_0.4s_ease-out]"
       >
         {/* Logo / Brand mark */}
@@ -152,17 +238,23 @@ const Login = () => {
 
         <div className="text-center mb-1">
           <h2 className="text-3xl font-black tracking-tight text-slate-900">
-            {isLogin ? 'Welcome Back' : (
+            {isLogin ? 'Welcome Back' : isSignup ? (
               <span>Create <span className="bg-linear-to-r from-indigo-400 to-teal-400 bg-clip-text text-transparent">Account</span></span>
-            )}
+            ) : isForgotPassword ? 'Forgot Password?' : 'Reset Your Password'}
           </h2>
           <p className="text-sm text-slate-500 mt-2">
-            {isLogin ? 'Please enter your details to sign in' : 'Fill in the details to get started'}
+            {isLogin
+              ? 'Please enter your details to sign in'
+              : isSignup
+                ? 'Fill in the details to get started'
+                : isForgotPassword
+                  ? 'Enter your email and we will send a password reset link if an account exists.'
+                  : 'Choose a new password for your account.'}
           </p>
         </div>
 
         {/* Email Field */}
-        <div className="flex flex-col gap-1.5">
+        {!isResetPassword && <div className="flex flex-col gap-1.5">
           <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 ml-1">Email Address</label>
           <div className="relative group">
             <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-focus-within:text-indigo-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -177,10 +269,10 @@ const Login = () => {
               required
             />
           </div>
-        </div>
+        </div>}
 
         {/* Username Field - Only shows up if registering */}
-        {!isLogin && (
+        {isSignup && (
           <div className="flex flex-col gap-1.5 animate-[fadeIn_0.3s_ease-out]">
             <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 ml-1">Username</label>
             <div className="relative group">
@@ -200,8 +292,10 @@ const Login = () => {
         )}
 
         {/* Password Field */}
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 ml-1">Password</label>
+        {!isForgotPassword && <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 ml-1">
+            {isResetPassword ? 'New Password' : 'Password'}
+          </label>
           <div className="relative group">
             <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-focus-within:text-indigo-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -214,7 +308,7 @@ const Login = () => {
               minLength={8}
               title="Password must be at least 8 characters."
               className="w-full pl-11 pr-12 py-3.5 bg-white border border-slate-300 rounded-xl outline-none text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all text-sm"
-              required
+              required={!isForgotPassword}
             />
             <button
               type="button"
@@ -227,39 +321,85 @@ const Login = () => {
             </button>
           </div>
           <p className="ml-1 text-xs text-slate-500">Password must be at least 8 characters.</p>
-        </div>
+        </div>}
+
+        {isResetPassword && (
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-600 ml-1">Confirm New Password</label>
+            <input
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Re-enter your new password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              minLength={8}
+              required
+              className="w-full px-4 py-3.5 bg-white border border-slate-300 rounded-xl outline-none text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all text-sm"
+            />
+          </div>
+        )}
 
         {/* Submit Button */}
         <button 
           type="submit"
           className="w-full bg-linear-to-r from-indigo-500 to-teal-600 hover:from-indigo-400 hover:to-purple-500 text-white font-bold py-3.5 rounded-xl mt-2 shadow-lg shadow-indigo-500/20 transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-500/30 active:translate-y-0 active:scale-[0.98] text-sm tracking-wide"
         >
-          {isLogin ? 'Login to collaBRIX' : 'Register Account'}
+          {isLogin ? 'Login to collaBRIX' : isSignup ? 'Register Account' : isForgotPassword ? 'Send Reset Link' : 'Update Password'}
         </button>
 
         {errorMessage && (
-          <div className="rounded-xl border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm">
+          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm">
             {errorMessage}
           </div>
         )}
+        {successMessage && (
+          <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 px-4 py-3 text-sm">
+            {successMessage}
+          </div>
+        )}
+
+        {isLogin && (
+          <button
+            type="button"
+            onClick={() => changeAuthMode('forgot')}
+            className="-mt-3 self-end text-xs font-semibold text-indigo-600 underline-offset-4 hover:text-indigo-700 hover:underline"
+          >
+            Forgot password?
+          </button>
+        )}
+
+        {(isForgotPassword || isResetPassword) && (
+          <button
+            type="button"
+            onClick={() => {
+              if (isResetPassword) navigate('/login', { replace: true })
+              changeAuthMode('login')
+            }}
+            className="text-xs text-center font-semibold text-indigo-600 underline-offset-4 hover:text-indigo-700 hover:underline"
+          >
+            Back to login
+          </button>
+        )}
 
         {/* Divider */}
-        <div className="flex items-center gap-3 my-1">
+        {!isForgotPassword && !isResetPassword && <div className="flex items-center gap-3 my-1">
           <div className="h-px flex-1 bg-slate-200" />
           <span className="text-[11px] text-slate-500 uppercase tracking-wider">or</span>
           <div className="h-px flex-1 bg-slate-200" />
-        </div>
+        </div>}
 
         {/* Dynamic Toggle Link */}
-        <p className="text-xs text-center text-slate-600 tracking-wide">
-          {isLogin ? "Don't have an account? " : "Already have an account? "}
-          <span 
-            className="text-indigo-600 font-bold cursor-pointer hover:text-indigo-700 transition-colors underline decoration-indigo-500/30 underline-offset-4" 
-            onClick={() => setIsLogin(!isLogin)}
-          >
-            {isLogin ? 'Sign up' : 'Log in'}
-          </span>
-        </p>
+        {!isForgotPassword && !isResetPassword && (
+          <p className="text-xs text-center text-slate-600 tracking-wide">
+            {isLogin ? "Don't have an account? " : "Already have an account? "}
+            <button
+              type="button"
+              className="text-indigo-600 font-bold hover:text-indigo-700 transition-colors underline decoration-indigo-500/30 underline-offset-4"
+              onClick={() => changeAuthMode(isLogin ? 'signup' : 'login')}
+            >
+              {isLogin ? 'Sign up' : 'Log in'}
+            </button>
+          </p>
+        )}
       </form>
     </div>
   )

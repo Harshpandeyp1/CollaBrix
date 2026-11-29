@@ -80,4 +80,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         filterChain.doFilter(request, response);
     }
+    // True if the account's password changed AFTER this token was issued.
+    // A null passwordChangedAt means "never changed", so every token is fine.
+    private boolean issuedBeforePasswordChange(String jwt, UserDetails userDetails) {
+
+        if (userDetails instanceof AuthUser user && user.getPasswordChangedAt() != null) {
+            return jwtService.wasIssuedBefore(jwt, user.getPasswordChangedAt());
+        }
+
+        return false;
+    }
 }

@@ -152,6 +152,7 @@ public class TaskService {
                 .title(request.getTitle().trim())
                 .description(request.getDescription())
                 .priority(request.getPriority())
+                .dueDate(request.getDueDate())   // nullable — null = no deadline
                 .project(project)
                 .assignedTo(assignedUser)
                 .createdBy(currentUser)
@@ -218,6 +219,7 @@ public class TaskService {
                 .description(task.getDescription())
                 .status(task.getStatus())
                 .priority(task.getPriority())
+                .dueDate(task.getDueDate())       // null when not set
 
                 .assignedToId(
                         assignedTo != null
@@ -237,6 +239,7 @@ public class TaskService {
                 .createdAt(task.getCreatedAt())
                 .build();
     }
+
     public TaskDto updateTask(
             Long taskId,
             UpdateTaskDto request) {
@@ -273,6 +276,9 @@ public class TaskService {
         if (request.getPriority() != null) {
             task.setPriority(request.getPriority());
         }
+
+        // dueDate: always applied from request (null clears the deadline)
+        task.setDueDate(request.getDueDate());
 
         if (request.getAssignedTo() != null) {
 

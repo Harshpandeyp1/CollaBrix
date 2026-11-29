@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 
 @Service
@@ -56,5 +58,19 @@ public class JwtService {
 
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(secretKey.getBytes());
+    }
+    // True if the token was issued BEFORE the given moment.
+    // We truncate the moment to whole seconds, because "iat" is stored in whole seconds
+    // (see the explanation above).
+    public boolean wasIssuedBefore(String token, Instant moment) {
+
+        Date issuedAt = extractAllClaims(token).getIssuedAt();
+
+        // A token with no issue time can't be proven newer than the change, so reject it.
+        if (issuedAt == null) {
+            return true;
+        }
+
+        return issuedAt.toInstant().isBefore(moment.truncatedTo(ChronoUnit.SECONDS));
     }
 }

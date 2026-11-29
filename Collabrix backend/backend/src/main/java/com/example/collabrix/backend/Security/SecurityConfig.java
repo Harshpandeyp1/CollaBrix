@@ -95,20 +95,27 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**", "/api/auth/**").permitAll()
                         .requestMatchers("/api/media/**").permitAll()
                         .requestMatchers("/uploads/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/posts", "/api/projects/discovery").permitAll()
+
+                        // Liveness probe — no token needed
+                        .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
 
                         // WebSocket handshake
                         .requestMatchers("/ws/**").permitAll()
 
+                        .requestMatchers("/auth/**", "/api/auth/**").permitAll()
+                        .requestMatchers("/error").permitAll()
+
                         .anyRequest().authenticated()
                 )
 
-
                 // Disable default login form
-
                 .formLogin(form -> form.disable())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+
+
     }
 
 }

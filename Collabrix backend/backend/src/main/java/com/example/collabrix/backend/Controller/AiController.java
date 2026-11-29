@@ -2,74 +2,62 @@ package com.example.collabrix.backend.Controller;
 
 import com.example.collabrix.backend.Dto.Ai.ImproveIdeaRequest;
 import com.example.collabrix.backend.Dto.Ai.ImprovedIdeaDto;
+import com.example.collabrix.backend.Dto.Ai.ProjectPlanDto;
+import com.example.collabrix.backend.Service.AiPlanService;
 import com.example.collabrix.backend.Service.AiService;
 
 import org.springframework.http.HttpStatus;
-
-// ResponseEntity lets us choose the HTTP status AND the body together.
 import org.springframework.http.ResponseEntity;
-
-// Authentication holds "who is logged in". Spring Security fills it from the
-// login token (JWT or session) that came with the request.
 import org.springframework.security.core.Authentication;
-
-// Brings in @RestController, @RequestMapping, @PostMapping, @RequestBody.
 import org.springframework.web.bind.annotation.*;
-
 import org.springframework.web.server.ResponseStatusException;
 
 
-// @RestController = "this class answers web requests, and what the methods return
-// is written as JSON." (It is @Controller + @ResponseBody combined.)
 @RestController
-
-// A prefix for every URL in this class. Combined with the method's own path below:
-//   /api/ai  +  /improve-idea  =  /api/ai/improve-idea
 @RequestMapping("/api/ai")
 public class AiController {
 
-    // The ONLY thing the controller depends on: the service.
-    // It never touches ChatClient, the limiter or the settings. That is the
-    // service's business, which keeps this class tiny and easy to test.
+    // One dependency per feature. The controller still knows nothing about
+    // ChatClient, prompts, repositories or limits.
     private final AiService aiService;
+    private final AiPlanService aiPlanService;
 
-    // Spring injects the AiService bean from Step 6.
-    public AiController(AiService aiService) {
+    public AiController(AiService aiService, AiPlanService aiPlanService) {
         this.aiService = aiService;
+        this.aiPlanService = aiPlanService;
     }
 
-    // @PostMapping = "answer HTTP POST requests to /api/ai/improve-idea".
-    // Why POST and not GET? We send a body, and the action costs money, so it
-    // must not be triggered by something as casual as opening a link.
+    // ---------- FEATURE 1: improve an idea's text (unchanged) ----------
     @PostMapping("/improve-idea")
-    public ResponseEntity<ImprovedIdeaDto> improveIdea(
+    public ResponseEntity<ImprovedIdeaDto> improveIdea(@RequestBody ImproveIdeaRequest request,
+                                                       Authentication auth) {
+        return ResponseEntity.ok(aiService.improveIdea(requireUser(auth), request));
+    }
 
-            // @RequestBody: "take the JSON from the request body and turn it into
-            // an ImproveIdeaRequest" by matching key names to record fields (Step 3).
-            // If the body is missing or is not valid JSON, Spring replies 400 on its own.
-            @RequestBody ImproveIdeaRequest request,
+    // ---------- FEATURE 2: turn a saved idea into a project plan ----------
+    @PostMapping("/ideas/{ideaId}/plan")
+    public ResponseEntity<ProjectPlanDto> planFromIdea(@PathVariable Long ideaId,
+                                                       Authentication auth) {
+        return ResponseEntity.ok(aiPlanService.planFromIdea(requireUser(auth), ideaId));
+    }
 
-            // Spring injects the logged-in user. We do NOT take a "userId" from the
-            // request body, because anyone could type someone else's id there.
-            // Identity must come from the verified login, never from user input.
+    // ---------- FEATURE 3: generate a plan from an existing project ----------
+    // Full route: POST /api/ai/projects/{projectId}/plan
+    // No @RequestBody — the project title and description come from the DB via projectId.
+    @PostMapping("/projects/{projectId}/plan")
+    public ResponseEntity<ProjectPlanDto> planFromProject(
+            @PathVariable Long projectId,
             Authentication auth) {
+        return ResponseEntity.ok(
+                aiPlanService.planFromProject(requireUser(auth), projectId)
+        );
+    }
 
-        // DEFENSIVE CHECK. Normally Spring Security stops anonymous users before
-        // they get here, and auth is never null. But if someone later edits the
-        // security rules and this URL becomes public by mistake, auth would be null,
-        // and the next line would crash with a confusing NullPointerException
-        // (a 500). This turns that mistake into a clean 401 instead.
-        // Two locks are better than one: the security config AND this check.
+    // Private helper: guard every endpoint. Returns the caller's email from the JWT.
+    private String requireUser(Authentication auth) {
         if (auth == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please log in.");
         }
-
-        // auth.getName() is the logged-in user's identity. In your other controllers
-        // you looked it up with userRepo.findByEmail(auth.getName()), so here it is
-        // their email. We use it as the key for the rate limiter. It comes from the
-        // verified token, so a user can't dodge the limit by pretending to be someone else.
-        //
-        // ResponseEntity.ok(x) = HTTP 200 with x as the JSON body.
-        return ResponseEntity.ok(aiService.improveIdea(auth.getName(), request));
+        return auth.getName();
     }
 }

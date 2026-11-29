@@ -12,5 +12,8 @@ public enum NotificationType {
     MESSAGE,
 
     TASK_ASSIGNED,
-    TASK_COMPLETED
+    TASK_COMPLETED,
+
+    MILESTONE_ACHIEVED,
+    MILESTONE_OVERDUE
 }

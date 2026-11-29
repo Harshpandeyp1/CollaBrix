@@ -40,6 +40,7 @@ public class IdeaEntity {
         createdAt = LocalDateTime.now();
     }
 
-    private boolean saved=false;
+    @Builder.Default
+    private boolean saved = false;
 
 }

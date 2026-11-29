@@ -32,6 +32,7 @@ public class NotificationEntity {
     private Long referenceId;
 
     @Column(nullable = false)
+    @Builder.Default
     private boolean isRead = false;
 
     @Column(nullable = false, updatable = false)

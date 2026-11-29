@@ -12,6 +12,20 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface ProjectMapper {
+    // The service sets the owner; IDs and relationship collections are persistence-managed.
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "image", ignore = true)
+    @Mapping(target = "projectRole", ignore = true)
+    @Mapping(target = "teamSize", ignore = true)
+    @Mapping(target = "lookingFor", ignore = true)
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "discussionMessages", ignore = true)
+    @Mapping(target = "tasks", ignore = true)
+    @Mapping(target = "ideas", ignore = true)
+    @Mapping(target = "files", ignore = true)
+    @Mapping(target = "interests", ignore = true)
+    @Mapping(target = "activities", ignore = true)
+    @Mapping(target = "posts", ignore = true)
     Project toEntity(CreateProject request);
 
 
@@ -19,6 +33,20 @@ public interface ProjectMapper {
     ProjectDto toDto(Project project);
     List<ProjectDto> toDtoList(List<Project> projects);
 
+    // Requests must not replace the owner, identity, or managed relationship collections.
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "image", ignore = true)
+    @Mapping(target = "projectRole", ignore = true)
+    @Mapping(target = "teamSize", ignore = true)
+    @Mapping(target = "lookingFor", ignore = true)
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "discussionMessages", ignore = true)
+    @Mapping(target = "tasks", ignore = true)
+    @Mapping(target = "ideas", ignore = true)
+    @Mapping(target = "files", ignore = true)
+    @Mapping(target = "interests", ignore = true)
+    @Mapping(target = "activities", ignore = true)
+    @Mapping(target = "posts", ignore = true)
     void updateEntityFromDto(
             UpdateProject request,
             @MappingTarget Project project

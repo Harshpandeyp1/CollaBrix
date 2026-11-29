@@ -5,6 +5,8 @@ import com.example.collabrix.backend.Enum.TaskStatus;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Getter
 @Setter
 public class UpdateTaskDto {
@@ -18,4 +20,7 @@ public class UpdateTaskDto {
     private TaskPriority priority;
 
     private Long assignedTo;
+
+    /** Set to a date to add/change the deadline; set to null to clear it. */
+    private LocalDate dueDate;
 }

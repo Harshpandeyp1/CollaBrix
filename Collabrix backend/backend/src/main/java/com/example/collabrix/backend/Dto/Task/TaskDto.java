@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Getter
@@ -22,6 +23,9 @@ public class TaskDto {
     private TaskStatus status;
 
     private TaskPriority priority;
+
+    /** Null when no deadline has been set. */
+    private LocalDate dueDate;
 
     private Long assignedToId;
 

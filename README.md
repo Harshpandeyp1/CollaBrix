@@ -10,7 +10,6 @@ It combines professional profiles, networking, project discovery, task managemen
 
 ---
 
-## 📸 Screenshots
 
 ### 🏠 Landing Page
 

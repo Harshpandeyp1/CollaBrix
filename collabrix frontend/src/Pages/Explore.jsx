@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Code2, Lightbulb, Search, Sparkles, Users } from "lucide-react";
 import ProjectCard from "../Components/ProjectCard";
 import PublicNavbar from "../Components/PublicNavbar";
+import { getProfile } from "../Services/Profile";
 import { getAllPosts } from "../Services/Post";
 import { getDiscoveryProjects } from "../Services/Project";
 
@@ -40,6 +41,10 @@ const Explore = () => {
   const [loadErrors, setLoadErrors] = useState([]);
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState(() =>
+    Boolean(localStorage.getItem("token"))
+  );
+  const [currentUserId, setCurrentUserId] = useState(null);
 
   const loadDiscovery = useCallback(async () => {
     setLoading(true);
@@ -78,6 +83,25 @@ const Explore = () => {
   useEffect(() => {
     loadDiscovery();
   }, [loadDiscovery]);
+
+  useEffect(() => {
+    const hasToken = Boolean(localStorage.getItem("token"));
+    setIsAuthenticated(hasToken);
+    if (!hasToken) return undefined;
+
+    let active = true;
+    getProfile()
+      .then((profile) => {
+        if (active) setCurrentUserId(profile.id);
+      })
+      .catch((error) => {
+        console.error("Failed to load current user for Explore:", error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -295,7 +319,8 @@ const Explore = () => {
                     <ProjectCard
                       key={`project-${itemId}`}
                       project={item}
-                      readOnly
+                      currentUserId={currentUserId}
+                      readOnly={!isAuthenticated}
                     />
                   );
                 }
@@ -319,12 +344,23 @@ const Explore = () => {
                     <p className="mt-2 flex-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
                       {item.description || "No description provided yet."}
                     </p>
-                    <Link
-                      to="/login"
-                      className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
-                    >
-                      Sign in to interact <ArrowRight size={14} />
-                    </Link>
+                    {isAuthenticated ? (
+                      (item.id ?? item._id) != null && (
+                        <Link
+                          to={`/ideas/${item.id ?? item._id}`}
+                          className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50/60 px-3 py-2.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-300 dark:hover:bg-sky-950/50"
+                        >
+                          View idea <ArrowRight size={14} />
+                        </Link>
+                      )
+                    ) : (
+                      <Link
+                        to="/login"
+                        className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
+                      >
+                        Sign in to interact <ArrowRight size={14} />
+                      </Link>
+                    )}
                   </article>
                 );
               })}

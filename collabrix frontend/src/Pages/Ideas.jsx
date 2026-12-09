@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Bookmark, BookmarkCheck, Lightbulb, Trash2 } from "lucide-react";
+import { Bookmark, BookmarkCheck, Lightbulb, Share2, Trash2 } from "lucide-react";
 import Navbar from "../Components/Navbar";
 import PostModal from "../Components/PostModal";
+import ShareModal from "../Components/ShareModal";
 import {
   deletePost,
   getMyPosts,
@@ -27,6 +28,7 @@ const Ideas = () => {
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedIdea, setSelectedIdea] = useState(null);
+  const [shareIdea, setShareIdea] = useState(null);
   const [busyIdeaIds, setBusyIdeaIds] = useState({});
 
   const currentUser = useMemo(() => {
@@ -274,6 +276,22 @@ const Ideas = () => {
                     key={ideaId}
                     className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
                   >
+                    <div className="mb-4 flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 dark:bg-zinc-800">
+                      {idea.image || idea.bannerImage ? (
+                        <img
+                          src={idea.image || idea.bannerImage}
+                          alt={`${idea.title || "Idea"} preview`}
+                          className="h-full w-full object-cover"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <Lightbulb
+                          aria-hidden="true"
+                          className="text-amber-500/70"
+                          size={28}
+                        />
+                      )}
+                    </div>
                     <div className="flex-1">
                       <div className="flex items-start justify-between gap-3">
                         <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -302,23 +320,35 @@ const Ideas = () => {
                     </div>
 
                     {activeTab === "mine" && (
-                      <div className="mt-5 flex justify-end gap-4 border-t border-slate-100 pt-4 dark:border-zinc-800">
+                      <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-zinc-800">
                         <button
                           type="button"
-                          onClick={() => openIdeaModal(idea)}
-                          className="text-sm font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+                          onClick={() => setShareIdea(idea)}
+                          disabled={ideaId == null}
+                          aria-label={`Share ${idea.title || "idea"} with connections`}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                         >
-                          Edit
+                          <Share2 size={14} />
+                          Share
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(idea)}
-                          disabled={busyIdeaIds[ideaId]}
-                          className="inline-flex items-center gap-1 text-sm font-medium text-rose-600 hover:text-rose-700 disabled:opacity-50 dark:text-rose-400"
-                        >
-                          <Trash2 size={14} />
-                          Delete
-                        </button>
+                        <div className="flex items-center gap-4">
+                          <button
+                            type="button"
+                            onClick={() => openIdeaModal(idea)}
+                            className="text-sm font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(idea)}
+                            disabled={busyIdeaIds[ideaId]}
+                            className="inline-flex items-center gap-1 text-sm font-medium text-rose-600 hover:text-rose-700 disabled:opacity-50 dark:text-rose-400"
+                          >
+                            <Trash2 size={14} />
+                            Delete
+                          </button>
+                        </div>
                       </div>
                     )}
                   </article>
@@ -334,6 +364,13 @@ const Ideas = () => {
         post={selectedIdea}
         onClose={closeIdeaModal}
         onSave={fetchIdeas}
+      />
+      <ShareModal
+        open={shareIdea !== null}
+        onClose={() => setShareIdea(null)}
+        itemType="IDEA"
+        itemId={shareIdea ? getIdeaId(shareIdea) : null}
+        itemTitle={shareIdea?.title}
       />
     </>
   );

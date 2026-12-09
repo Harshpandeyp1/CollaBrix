@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 
 import ProfileHeader from "../Components/ProfileHeader";
 import ProfileAbout from "../Components/ProfileAbout";
@@ -275,12 +276,12 @@ const ProfilePageContent = () => {
 
               <footer className="rounded-2xl border border-slate-200/60 bg-white/60 p-4 text-slate-500 dark:border-slate-700 dark:bg-zinc-800 dark:text-slate-400">
                 <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] font-medium">
-                  <a href="#about" className="transition-colors hover:text-sky-600 hover:underline">About</a>
-                  <a href="#accessibility" className="transition-colors hover:text-sky-600 hover:underline">Accessibility</a>
-                  <a href="#help" className="transition-colors hover:text-sky-600 hover:underline">Help Center</a>
-                  <a href="#privacy" className="transition-colors hover:text-sky-600 hover:underline">Privacy &amp; Terms</a>
-                  <a href="#ad-choices" className="transition-colors hover:text-sky-600 hover:underline">Ad Choices</a>
-                  <a href="#projects" className="transition-colors hover:text-sky-600 hover:underline">Projects</a>
+                  <Link to="/footer-info#about" className="transition-colors hover:text-sky-600 hover:underline">About</Link>
+                  <Link to="/footer-info#accessibility" className="transition-colors hover:text-sky-600 hover:underline">Accessibility</Link>
+                  <Link to="/footer-info#help" className="transition-colors hover:text-sky-600 hover:underline">Help Center</Link>
+                  <Link to="/footer-info#privacy" className="transition-colors hover:text-sky-600 hover:underline">Privacy &amp; Terms</Link>
+                  <Link to="/footer-info#ad-choices" className="transition-colors hover:text-sky-600 hover:underline">Ad Choices</Link>
+                  <Link to="/explore" className="transition-colors hover:text-sky-600 hover:underline">Projects</Link>
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-slate-200/60 pt-3 text-[11px] dark:border-slate-700/60">
                   <span className="font-semibold text-slate-700 dark:text-slate-200">Collabrix</span>

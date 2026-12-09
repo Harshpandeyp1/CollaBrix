@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "../Components/Navbar";
 import DashboardHeader from "../Components/DashBoardHeader";
 import Peoplemayknow from "../Components/Peoplemayknow";
@@ -238,47 +239,47 @@ const Mainpage = () => {
                   dark:text-slate-400
                 ">
 
-                  <a
-                    href="#about"
+                  <Link
+                    to="/footer-info#about"
                     className="hover:text-sky-600 hover:underline transition-colors"
                   >
                     About
-                  </a>
+                  </Link>
 
-                  <a
-                    href="#accessibility"
+                  <Link
+                    to="/footer-info#accessibility"
                     className="hover:text-sky-600 hover:underline transition-colors"
                   >
                     Accessibility
-                  </a>
+                  </Link>
 
-                  <a
-                    href="#help"
+                  <Link
+                    to="/footer-info#help"
                     className="hover:text-sky-600 hover:underline transition-colors"
                   >
                     Help Center
-                  </a>
+                  </Link>
 
-                  <a
-                    href="#privacy"
+                  <Link
+                    to="/footer-info#privacy"
                     className="hover:text-sky-600 hover:underline transition-colors"
                   >
                     Privacy & Terms
-                  </a>
+                  </Link>
 
-                  <a
-                    href="#ad-choices"
+                  <Link
+                    to="/footer-info#ad-choices"
                     className="hover:text-sky-600 hover:underline transition-colors"
                   >
                     Ad Choices
-                  </a>
+                  </Link>
 
-                  <a
-                    href="#projects"
+                  <Link
+                    to="/explore"
                     className="hover:text-sky-600 hover:underline transition-colors"
                   >
                     Projects
-                  </a>
+                  </Link>
 
                 </div>
 

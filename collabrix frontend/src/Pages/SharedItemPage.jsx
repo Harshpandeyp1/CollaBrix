@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { Check, Loader2, UserPlus } from "lucide-react";
 import Navbar from "../Components/Navbar";
-import { getPostById } from "../Services/Post";
+import { getMyProjectInterest, getPostById, sendProjectInterest } from "../Services/Post";
 import { getProjectById } from "../Services/Project";
+import { getProfile } from "../Services/Profile";
 
 const SharedItemPage = ({ itemType }) => {
   const { itemId } = useParams();
@@ -10,6 +12,9 @@ const SharedItemPage = ({ itemType }) => {
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [interestState, setInterestState] = useState("loading");
+  const [interestError, setInterestError] = useState("");
+  const [sendingInterest, setSendingInterest] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -20,7 +25,7 @@ const SharedItemPage = ({ itemType }) => {
 
       try {
         const response =
-          itemType === "POST"
+          itemType === "POST" || itemType === "IDEA"
             ? await getPostById(itemId)
             : await getProjectById(itemId);
         const data =
@@ -48,6 +53,91 @@ const SharedItemPage = ({ itemType }) => {
       active = false;
     };
   }, [itemId, itemType]);
+
+  useEffect(() => {
+    if (itemType !== "PROJECT" || !item) return undefined;
+
+    let active = true;
+    setInterestState("loading");
+    setInterestError("");
+
+    Promise.all([getProfile(), getMyProjectInterest()])
+      .then(([profile, interestsResponse]) => {
+        if (!active) return;
+
+        const interests = Array.isArray(interestsResponse)
+          ? interestsResponse
+          : interestsResponse?.data ??
+            interestsResponse?.interests ??
+            [];
+        const projectId = item.id ?? item._id;
+        const ownerId =
+          item.userId ??
+          item.ownerId ??
+          item.createdById ??
+          item.user?.id ??
+          item.owner?.id ??
+          item.createdBy?.id;
+
+        if (ownerId != null && String(ownerId) === String(profile.id)) {
+          setInterestState("owner");
+          return;
+        }
+
+        const alreadyInterested =
+          Array.isArray(interests) &&
+          interests.some((interest) => {
+            const interestedProjectId =
+              interest.projectId ??
+              interest.project?.id ??
+              interest.project?._id;
+            return String(interestedProjectId) === String(projectId);
+          });
+
+        setInterestState(alreadyInterested ? "interested" : "available");
+      })
+      .catch((requestError) => {
+        console.error("Failed to load project interest status:", requestError);
+        if (active) {
+          setInterestState("error");
+          setInterestError(
+            requestError.response?.data?.message ||
+              "Unable to check your project interest status."
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [item, itemType]);
+
+  const handleInterest = async () => {
+    const projectId = item?.id ?? item?._id;
+    if (
+      projectId == null ||
+      interestState !== "available" ||
+      sendingInterest
+    ) {
+      return;
+    }
+
+    setSendingInterest(true);
+    setInterestError("");
+
+    try {
+      await sendProjectInterest(projectId);
+      setInterestState("interested");
+    } catch (requestError) {
+      console.error("Failed to send project interest:", requestError);
+      setInterestError(
+        requestError.response?.data?.message ||
+          "Unable to send your interest. Please try again."
+      );
+    } finally {
+      setSendingInterest(false);
+    }
+  };
 
   const techStack = Array.isArray(item?.techStack)
     ? item.techStack
@@ -127,6 +217,40 @@ const SharedItemPage = ({ itemType }) => {
                     >
                       Live project
                     </a>
+                  )}
+                </div>
+              )}
+              {itemType === "PROJECT" && interestState !== "owner" && (
+                <div className="mt-6 border-t border-slate-100 pt-5 dark:border-zinc-800">
+                  {interestState === "loading" ? (
+                    <span className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-zinc-400">
+                      <Loader2 size={16} className="animate-spin" />
+                      Checking interest status...
+                    </span>
+                  ) : interestState === "interested" ? (
+                    <span className="inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                      <Check size={16} />
+                      Interest sent
+                    </span>
+                  ) : interestState === "available" ? (
+                    <button
+                      type="button"
+                      onClick={handleInterest}
+                      disabled={sendingInterest}
+                      className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60"
+                    >
+                      {sendingInterest ? (
+                        <Loader2 size={16} className="animate-spin" />
+                      ) : (
+                        <UserPlus size={16} />
+                      )}
+                      {sendingInterest ? "Sending..." : "I'm Interested"}
+                    </button>
+                  ) : null}
+                  {interestError && (
+                    <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+                      {interestError}
+                    </p>
                   )}
                 </div>
               )}

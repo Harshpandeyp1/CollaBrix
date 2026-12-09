@@ -6,6 +6,7 @@ import {
   getProfile,
   getProfileImage,
   getProfileImageUrl,
+  getProfileByUserId,
 } from "../Services/Profile.js";
 
 import {
@@ -246,14 +247,16 @@ const Messages = () => {
   const fetchSharedItemDetails = async (message) => {
     const itemType = String(message?.sharedItemType || "").toUpperCase();
     const itemId = message?.sharedItemId;
-    if (itemId == null || !["POST", "PROJECT"].includes(itemType)) return null;
+    if (itemId == null || !["IDEA", "POST", "PROJECT", "PROFILE"].includes(itemType)) return null;
 
     const cacheKey = `${itemType}:${itemId}`;
     if (!sharedItemCacheRef.current.has(cacheKey)) {
       const request =
-        itemType === "POST"
+        itemType === "IDEA" || itemType === "POST"
           ? getPostById(itemId)
-          : getProjectById(itemId);
+          : itemType === "PROJECT"
+            ? getProjectById(itemId)
+            : getProfileByUserId(itemId);
       sharedItemCacheRef.current.set(
         cacheKey,
         Promise.resolve(request)
@@ -1226,9 +1229,26 @@ const Messages = () => {
                               ? null
                               : sharedItemType === "POST"
                                 ? `/posts/${message.sharedItemId}`
+                                : sharedItemType === "IDEA"
+                                  ? `/ideas/${message.sharedItemId}`
                                 : sharedItemType === "PROJECT"
                                   ? `/projects/${message.sharedItemId}`
-                                  : null;
+                                  : sharedItemType === "PROFILE"
+                                    ? `/profile/${message.sharedItemId}`
+                                    : null;
+                          const sharedItemLabel =
+                            sharedItemType === "POST"
+                              ? "post"
+                              : sharedItemType === "IDEA"
+                                ? "idea"
+                              : sharedItemType === "PROFILE"
+                                ? "profile"
+                                : "project";
+                          const sharedItemTitle =
+                            sharedItemType === "PROFILE"
+                              ? message.sharedItemDetails?.fullName ||
+                                message.sharedItemDetails?.username
+                              : message.sharedItemDetails?.title;
 
 
                           return (
@@ -1271,14 +1291,15 @@ const Messages = () => {
                                     className="block min-w-56 rounded-xl border border-white/20 p-2 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/70"
                                   >
                                     <p className="text-[11px] font-semibold uppercase tracking-wide opacity-75">
-                                      Shared {sharedItemType === "POST" ? "post" : "project"}
+                                      Shared {sharedItemLabel}
                                     </p>
                                     <p className="mt-1 break-words font-semibold">
-                                      {message.sharedItemDetails?.title ||
+                                      {sharedItemTitle ||
                                         message.sharedItemTitle ||
                                         "Shared item"}
                                     </p>
-                                    {message.sharedItemDetails?.image && (
+                                    {sharedItemType !== "PROFILE" &&
+                                      message.sharedItemDetails?.image && (
                                       <img
                                         src={message.sharedItemDetails.image}
                                         alt=""
@@ -1286,9 +1307,13 @@ const Messages = () => {
                                       />
                                     )}
                                     {(message.sharedItemDetails?.description ||
+                                      message.sharedItemDetails?.bio ||
+                                      message.sharedItemDetails?.headline ||
                                       message.sharedItemDetails?.content) && (
                                       <p className="mt-2 line-clamp-3 break-words text-sm opacity-90">
                                         {message.sharedItemDetails.description ||
+                                          message.sharedItemDetails.bio ||
+                                          message.sharedItemDetails.headline ||
                                           message.sharedItemDetails.content}
                                       </p>
                                     )}
@@ -1298,13 +1323,13 @@ const Messages = () => {
                                       </p>
                                     )}
                                     <span className="mt-3 inline-block text-xs font-semibold underline underline-offset-2">
-                                      Open {String(message.sharedItemType).toUpperCase() === "POST" ? "post" : "project"}
+                                      Open {sharedItemLabel}
                                     </span>
                                   </Link>
                                 ) : message.sharedItemType ? (
                                   <div className="min-w-56 p-2">
                                     <p className="text-[11px] font-semibold uppercase tracking-wide opacity-75">
-                                      Shared {sharedItemType === "POST" ? "post" : "project"}
+                                      Shared {sharedItemLabel}
                                     </p>
                                     <p className="mt-1 break-words font-semibold">
                                       {message.sharedItemTitle || "Shared item"}

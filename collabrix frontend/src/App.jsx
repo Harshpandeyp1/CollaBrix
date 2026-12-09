@@ -17,6 +17,7 @@ import SavedIdeas from './Pages/SavedIdeas'
 import SavedProjects from './Pages/SavedProjects'
 import SharedItemPage from './Pages/SharedItemPage'
 import Explore from './Pages/Explore'
+import FooterInfo from './Pages/FooterInfo'
 function App() {
  return (
    <BrowserRouter>
@@ -53,6 +54,7 @@ function AppRoutes() {
          <Route path="/mainpage" element={<Mainpage />} />
          <Route path="/ideas" element={<Ideas />} />
          <Route path="/saved-ideas" element={<SavedIdeas />} />
+         <Route path="/ideas/:itemId" element={<SharedItemPage itemType="IDEA" />} />
          <Route path="/saved-projects" element={<SavedProjects />} />
          <Route path="/Profile" element={<ProfilePage />} />
          <Route path="/Connection" element={<Connection />} />
@@ -65,6 +67,7 @@ function AppRoutes() {
          <Route path="/Playground" element={<Playground />} />
          <Route path="/profile/:userId" element={<OtherProfile />} />
          <Route path="/playground/:projectId" element={<PlaygroundDetail />} />
+         <Route path="/footer-info" element={<FooterInfo />} />
        </Route>
      </Routes>
    </div>

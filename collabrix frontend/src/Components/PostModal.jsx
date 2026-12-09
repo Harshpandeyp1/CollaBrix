@@ -15,6 +15,8 @@ const PostModal = ({ open, onClose, onSave, post }) => {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState("");
   const [suggestion, setSuggestion] = useState(null);
+  const [bannerImageFile, setBannerImageFile] = useState(null);
+  const [bannerImagePreview, setBannerImagePreview] = useState("");
   const restructureRequest = useRef(0);
 
   const [formData, setFormData] = useState({
@@ -37,6 +39,7 @@ const PostModal = ({ open, onClose, onSave, post }) => {
     setAiError("");
     setSuggestion(null);
     setAiLoading(false);
+    setBannerImageFile(null);
 
     if (post) {
       setFormData({
@@ -69,11 +72,27 @@ const PostModal = ({ open, onClose, onSave, post }) => {
     }
   }, [open, post]);
 
+  useEffect(() => {
+    if (!bannerImageFile) {
+      setBannerImagePreview("");
+      return undefined;
+    }
+
+    const previewUrl = URL.createObjectURL(bannerImageFile);
+    setBannerImagePreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [bannerImageFile]);
+
   const handleChange = (e) => {
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
     }));
+  };
+
+  const handleBannerImageChange = (e) => {
+    setBannerImageFile(e.target.files?.[0] ?? null);
+    setErrorMessage("");
   };
 
   const handleRestructure = async () => {
@@ -126,19 +145,24 @@ const PostModal = ({ open, onClose, onSave, post }) => {
     e.preventDefault();
     setErrorMessage("");
 
-    const payload = {
-      title: formData.title,
-      description: formData.description,
-      techStack: convertToArray(formData.techStack),
-      rolesNeeded: convertToArray(formData.rolesNeeded),
-      status: formData.status,
-      teamSizeNeeded: Number(formData.teamSizeNeeded),
-      duration: formData.duration,
-      githubUrl: formData.githubUrl,
-      demoUrl: formData.demoUrl,
-      bannerImage: formData.bannerImage,
-      tags: convertToArray(formData.tags),
-    };
+    const payload = new FormData();
+    payload.append("title", formData.title);
+    payload.append("description", formData.description);
+    payload.append("status", formData.status);
+    payload.append("teamSizeNeeded", String(Number(formData.teamSizeNeeded)));
+    payload.append("duration", formData.duration);
+    payload.append("githubUrl", formData.githubUrl);
+    payload.append("demoUrl", formData.demoUrl);
+    convertToArray(formData.techStack).forEach((value) =>
+      payload.append("techStack", value)
+    );
+    convertToArray(formData.rolesNeeded).forEach((value) =>
+      payload.append("rolesNeeded", value)
+    );
+    convertToArray(formData.tags).forEach((value) =>
+      payload.append("tags", value)
+    );
+    if (bannerImageFile) payload.append("file", bannerImageFile);
 
     try {
       if (post) {
@@ -312,13 +336,23 @@ const PostModal = ({ open, onClose, onSave, post }) => {
             className="w-full border rounded-xl p-3"
           />
 
-          <input
-            name="bannerImage"
-            placeholder="Banner Image URL"
-            value={formData.bannerImage}
-            onChange={handleChange}
-            className="w-full border rounded-xl p-3"
-          />
+          <label className="block space-y-2 text-sm font-medium text-slate-700 dark:text-zinc-300">
+            Idea image
+            <input
+              type="file"
+              name="file"
+              accept="image/*"
+              onChange={handleBannerImageChange}
+              className="w-full border rounded-xl p-3"
+            />
+          </label>
+          {(bannerImagePreview || formData.bannerImage) && (
+            <img
+              src={bannerImagePreview || formData.bannerImage}
+              alt="Idea image preview"
+              className="max-h-48 w-full rounded-xl object-cover"
+            />
+          )}
 
           <input
             name="tags"

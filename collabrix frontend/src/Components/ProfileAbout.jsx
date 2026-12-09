@@ -161,14 +161,14 @@ export default function ProfileAbout({
                 {profileSkills.map((skill, index) => (
                   <span
                     key={`${skill}-${index}`}
-                    className="rounded-full border border-sky-100 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700"
+                    className="rounded-full border border-sky-100 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-300"
                   >
                     {skill}
                   </span>
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-gray-500">No skills added yet.</p>
+              <p className="mt-2 text-sm text-gray-500 dark:text-zinc-400">No skills added yet.</p>
             )}
           </div>
         </>

@@ -587,6 +587,9 @@ return (
           const postAuthorImage =
             getProfileImageUrl(postAuthor) ||
             getProfileImageUrl(post);
+          const feedImage = isProjectPost
+            ? post.project?.image || post.image || post.bannerImage
+            : post.image || post.bannerImage;
           const isPostOwnerByName =
             !isPostOwner &&
             postAuthorName != null &&
@@ -790,6 +793,14 @@ return (
 
             </div>
 
+            {feedImage && (
+              <img
+                src={getProfileImageUrl(feedImage)}
+                alt={`${post.title || "Feed item"} preview`}
+                className="mt-3 h-24 w-24 rounded-xl object-cover"
+                loading="lazy"
+              />
+            )}
 
             {/* ================= TITLE ================= */}
 

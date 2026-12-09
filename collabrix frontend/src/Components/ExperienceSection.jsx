@@ -200,6 +200,7 @@ const ExperienceSection = ({ userId }) => {
             text-sm
             text-gray-600
             dark:text-zinc-400
+            dark:text-zinc-400
             mt-1
           ">
             Manage your work history and roles.
@@ -252,6 +253,7 @@ const ExperienceSection = ({ userId }) => {
         <p className="
           text-sm
           text-gray-600
+          dark:text-zinc-400
         ">
           Loading experiences...
         </p>

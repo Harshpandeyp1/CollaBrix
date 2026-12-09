@@ -4,15 +4,17 @@ import { createProject, updateProject } from '../Services/Project.js'
 import ModalPortal from "./ModalPortal.jsx";
 
 const STATUS_OPTIONS = [
-  { value: "PLANNING", label: "Planning" },
+ 
   { value: "IN_PROGRESS", label: "In Progress" },
   { value: "COMPLETED", label: "Completed" },
-  { value: "ON_HOLD", label: "On Hold" },
-  { value: "ARCHIVED", label: "Archived" },
+  { value: "PAUSED", label: "On Hold" },
+ 
 ];
 
 const ProjectModal = ({ open, onClose, onSave, project }) => {
   const [errorMessage, setErrorMessage] = useState("");
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
 
   const [formData, setFormData] = useState({
     title: "",
@@ -26,6 +28,9 @@ const ProjectModal = ({ open, onClose, onSave, project }) => {
   });
 
   useEffect(() => {
+    setErrorMessage("");
+    setImageFile(null);
+
     if (project) {
       setFormData({
         title: project.title || "",
@@ -51,6 +56,17 @@ const ProjectModal = ({ open, onClose, onSave, project }) => {
     }
   }, [project]);
 
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview("");
+      return undefined;
+    }
+
+    const previewUrl = URL.createObjectURL(imageFile);
+    setImagePreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [imageFile]);
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData((prevData) => ({
@@ -59,20 +75,27 @@ const ProjectModal = ({ open, onClose, onSave, project }) => {
     }));
   }
 
+  const handleImageChange = (e) => {
+    setImageFile(e.target.files?.[0] ?? null);
+    setErrorMessage("");
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage("");
 
-    const payload = {
-      title: formData.title,
-      description: formData.description,
-      techStack: formData.techStack,
-      githubUrl: formData.githubUrl,
-      liveUrl: formData.liveUrl,
-      image: formData.image,
-      status: formData.status,
-      lookingForCollaborators: formData.lookingForCollaborators,
-    };
+    const payload = new FormData();
+    payload.append("title", formData.title);
+    payload.append("description", formData.description);
+    payload.append("techStack", formData.techStack);
+    payload.append("githubUrl", formData.githubUrl);
+    payload.append("liveUrl", formData.liveUrl);
+    payload.append("status", formData.status);
+    payload.append(
+      "lookingForCollaborators",
+      String(formData.lookingForCollaborators)
+    );
+    if (imageFile) payload.append("file", imageFile);
 
     try {
       if (project) {
@@ -151,13 +174,23 @@ const ProjectModal = ({ open, onClose, onSave, project }) => {
             className="w-full border rounded-lg px-3 py-2 text-sm"
           />
 
-          <input
-            name="image"
-            value={formData.image}
-            onChange={handleChange}
-            placeholder="Image URL"
-            className="w-full border rounded-lg px-3 py-2 text-sm"
-          />
+          <label className="block space-y-2 text-sm font-medium text-gray-700">
+            Project image
+            <input
+              type="file"
+              name="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              className="w-full border rounded-lg px-3 py-2 text-sm"
+            />
+          </label>
+          {(imagePreview || formData.image) && (
+            <img
+              src={imagePreview || formData.image}
+              alt="Project image preview"
+              className="max-h-40 w-full rounded-lg object-cover"
+            />
+          )}
 
           <select
             name="status"

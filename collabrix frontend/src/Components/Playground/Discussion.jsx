@@ -1,6 +1,57 @@
 import React, { useEffect, useState, useRef } from "react";
 import api from "../../Services/api";
-import { getProfileImageUrl } from "../../Services/Profile.js";
+import {
+  getProfileByUserId,
+  getProfileImageUrl,
+} from "../../Services/Profile.js";
+
+const getSenderName = (message) => {
+  const sender =
+    message.sender ?? message.user ?? message.author ?? message.createdBy;
+  const senderName =
+    message.senderName ??
+    message.senderFullName ??
+    message.authorName ??
+    message.senderUsername ??
+    sender?.fullName ??
+    message.fullName ??
+    message.displayName ??
+    sender?.displayName ??
+    sender?.username ??
+    message.username ??
+    message.createdByUsername ??
+    message.createdBy?.fullName ??
+    message.createdBy?.username ??
+    message.author?.name ??
+    message.userName ??
+    sender?.name ??
+    (typeof sender === "string" && !/^\d+$/.test(sender.trim())
+      ? sender
+      : "");
+
+  return typeof senderName === "string" ? senderName.trim() : "";
+};
+
+const getSenderId = (message) => {
+  const sender =
+    message.sender ?? message.user ?? message.author ?? message.createdBy;
+
+  return (
+    message.senderId ??
+    message.senderUserId ??
+    message.userId ??
+    message.authorId ??
+    message.createdById ??
+    sender?.id ??
+    sender?.userId ??
+    message.createdBy?.userId ??
+    message.createdBy?.id ??
+    (typeof sender === "number" ||
+    (typeof sender === "string" && /^\d+$/.test(sender))
+      ? sender
+      : null)
+  );
+};
 
 const Discussion = ({ projectId }) => {
   const [messages, setMessages] = useState([]);
@@ -10,6 +61,53 @@ const Discussion = ({ projectId }) => {
   const [error, setError] = useState("");
 
   const chatEndRef = useRef(null);
+  const senderNameRequestsRef = useRef(new Map());
+
+  const loadSenderName = async (senderId) => {
+    const key = String(senderId);
+    if (!senderNameRequestsRef.current.has(key)) {
+      const request = getProfileByUserId(senderId)
+        .then((profile) => profile.fullName || profile.username || "")
+        .catch((requestError) => {
+          senderNameRequestsRef.current.delete(key);
+          console.error(`Failed to load discussion sender ${key}:`, requestError);
+          return "";
+        });
+      senderNameRequestsRef.current.set(key, request);
+    }
+
+    return senderNameRequestsRef.current.get(key);
+  };
+
+  const resolveSenderNames = async (items) => {
+    const senderIds = [
+      ...new Set(
+        items
+          .filter((message) => !getSenderName(message))
+          .map(getSenderId)
+          .filter((senderId) => senderId != null)
+          .map(String)
+      ),
+    ];
+    const resolvedNames = new Map(
+      await Promise.all(
+        senderIds.map(async (senderId) => [
+          senderId,
+          await loadSenderName(senderId),
+        ])
+      )
+    );
+
+    return items.map((message) => {
+      if (getSenderName(message)) return message;
+      const senderId = getSenderId(message);
+      const senderName =
+        senderId == null ? "" : resolvedNames.get(String(senderId));
+
+      return senderName ? { ...message, senderName } : message;
+    });
+  };
+
   // Auto-scroll to the bottom of the chat container
   const scrollToBottom = (behavior = "smooth") => {
     chatEndRef.current?.scrollIntoView({ behavior });
@@ -24,7 +122,15 @@ const Discussion = ({ projectId }) => {
       setError("");
 
       const response = await api.get(`/playground/${projectId}/discussion`);
-      setMessages(response.data || []);
+      const payload = response.data;
+      const messageList = Array.isArray(payload)
+        ? payload
+        : payload?.messages ?? payload?.data ?? [];
+      setMessages(
+        Array.isArray(messageList)
+          ? await resolveSenderNames(messageList)
+          : []
+      );
     } catch (err) {
       console.error("DISCUSSION ERROR:", err);
       setError("Failed to load discussion messages. Please try again.");
@@ -63,7 +169,12 @@ const Discussion = ({ projectId }) => {
 
       // Optimistically append new message if API returns created object, else refetch
       if (response.data && response.data.id) {
-        setMessages((prev) => [...prev, response.data]);
+        const [createdMessage] = await resolveSenderNames([response.data]);
+        if (getSenderName(createdMessage)) {
+          setMessages((prev) => [...prev, createdMessage]);
+        } else {
+          await fetchMessages();
+        }
       } else {
         await fetchMessages();
       }
@@ -121,45 +232,57 @@ const Discussion = ({ projectId }) => {
             </div>
           </div>
         ) : (
-          messages.map((message) => (
-            <div
-              key={message.id || message.createdAt}
-              className="flex gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900"
-            >
-              {/* PROFILE IMAGE */}
-              <div className="flex-shrink-0">
-                {getProfileImageUrl(message) ? (
-                  <img
-                    src={getProfileImageUrl(message)}
-                    alt={message.username || "User"}
-                    className="h-10 w-10 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-200 text-sm font-semibold text-zinc-700 dark:bg-zinc-700 dark:text-white">
-                    {message.username?.charAt(0)?.toUpperCase() || "U"}
-                  </div>
-                )}
-              </div>
+          messages.map((message) => {
+            const senderId = getSenderId(message);
+            const senderName =
+              getSenderName(message) ||
+              (senderId != null ? `Member ${senderId}` : "Unknown member");
+            const sender = message.sender ?? message.user ?? message.author;
+            const senderImage =
+              (sender && typeof sender === "object"
+                ? getProfileImageUrl(sender)
+                : "") || getProfileImageUrl(message);
 
-              {/* MESSAGE CONTENT */}
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="font-medium text-zinc-900 dark:text-white">
-                    {message.username || "Anonymous"}
-                  </p>
-                  <span className="text-xs text-zinc-400">
-                    {message.createdAt
-                      ? new Date(message.createdAt).toLocaleString()
-                      : "Just now"}
-                  </span>
+            return (
+              <div
+                key={message.id || message.createdAt}
+                className="flex gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                {/* PROFILE IMAGE */}
+                <div className="flex-shrink-0">
+                  {senderImage ? (
+                    <img
+                      src={senderImage}
+                      alt={senderName}
+                      className="h-10 w-10 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-200 text-sm font-semibold text-zinc-700 dark:bg-zinc-700 dark:text-white">
+                      {senderName.charAt(0).toUpperCase()}
+                    </div>
+                  )}
                 </div>
 
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300">
-                  {message.content}
-                </p>
+                {/* MESSAGE CONTENT */}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-medium text-zinc-900 dark:text-white">
+                      {senderName}
+                    </p>
+                    <span className="text-xs text-zinc-400">
+                      {message.createdAt
+                        ? new Date(message.createdAt).toLocaleString()
+                        : "Just now"}
+                    </span>
+                  </div>
+
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm text-zinc-600 dark:text-zinc-300">
+                    {message.content}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
         <div ref={chatEndRef} />
       </div>

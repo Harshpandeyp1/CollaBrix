@@ -1,12 +1,17 @@
 
 import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { RefreshCw } from "lucide-react";
 import { getProfileImageUrl } from "../Services/Profile.js";
 import api from "../Services/api.js";
 
 const PeopleMayKnow = () => {
   const [people, setPeople] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [seenIds, setSeenIds] = useState([]);
+  const [hasRefreshed, setHasRefreshed] = useState(false);
 
   const [sentRequests, setSentRequests] = useState({});
   const [sendingIds, setSendingIds] = useState({});
@@ -52,10 +57,12 @@ const PeopleMayKnow = () => {
     try {
       const response = await api.get("/users/suggestion");
 
-      setPeople(
-        Array.isArray(response.data)
-          ? response.data
-          : []
+      const suggestions = Array.isArray(response.data) ? response.data : [];
+      setPeople(suggestions);
+      setSeenIds(
+        suggestions
+          .filter((person) => person?.id != null)
+          .map((person) => String(person.id))
       );
 
     } catch (fetchError) {
@@ -70,6 +77,48 @@ const PeopleMayKnow = () => {
 
     } finally {
       setLoading(false);
+    }
+  };
+
+  const refreshPeople = async () => {
+    if (refreshing) return;
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      setError("Authentication required. Please sign in to refresh suggestions.");
+      return;
+    }
+
+    setRefreshing(true);
+    setError("");
+
+    try {
+      const response = await api.get("/users/suggestion/refresh", {
+        params: seenIds.length ? { excludeIds: seenIds.join(",") } : {},
+      });
+      const suggestions = Array.isArray(response.data) ? response.data : [];
+      const alreadySeen = new Set(seenIds);
+      const newSuggestions = suggestions.filter(
+        (person) => person?.id != null && !alreadySeen.has(String(person.id))
+      );
+
+      setPeople(newSuggestions);
+      setSeenIds((previousIds) => [
+        ...new Set([
+          ...previousIds,
+          ...newSuggestions.map((person) => String(person.id)),
+        ]),
+      ]);
+      setHasRefreshed(true);
+    } catch (refreshError) {
+      setError(
+        refreshError?.response?.data?.message ||
+          refreshError?.message ||
+          "Unable to refresh suggestions."
+      );
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -158,25 +207,59 @@ const PeopleMayKnow = () => {
 
       {/* ================= HEADER ================= */}
 
-      <div className="mb-4">
+      <div className="mb-4 flex items-start justify-between gap-3">
 
-        <h2 className="
-          text-base
-          font-semibold
-          text-slate-800
-          dark:text-white
-        ">
-          People You May Know
-        </h2>
+        <div>
+          <h2 className="
+            text-base
+            font-semibold
+            text-slate-800
+            dark:text-white
+          ">
+            People You May Know
+          </h2>
 
-        <p className="
-          mt-1
-          text-xs
-          text-slate-500
-          dark:text-white
-        ">
-          Connect with people in your network.
-        </p>
+          <p className="
+            mt-1
+            text-xs
+            text-slate-500
+            dark:text-white
+          ">
+            Connect with people in your network.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={refreshPeople}
+          disabled={loading || refreshing}
+          aria-label="Refresh suggestions"
+          title="Show more people"
+          className="
+            inline-flex
+            shrink-0
+            items-center
+            gap-1.5
+            rounded-lg
+            border
+            border-sky-200
+            px-2.5
+            py-1.5
+            text-xs
+            font-semibold
+            text-sky-700
+            transition
+            hover:bg-sky-50
+            disabled:cursor-not-allowed
+            disabled:opacity-60
+            dark:border-slate-600
+            dark:text-sky-300
+            dark:hover:bg-slate-700
+          "
+        >
+          <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
+          {refreshing ? "Refreshing..." : "Refresh"}
+        </button>
 
       </div>
 
@@ -236,7 +319,9 @@ const PeopleMayKnow = () => {
           text-slate-500
           text-center
         ">
-          No suggestions available right now.
+          {hasRefreshed
+            ? "No new suggestions available. You may have seen everyone for now."
+            : "No suggestions available right now."}
         </div>
 
       ) : (
@@ -286,13 +371,19 @@ const PeopleMayKnow = () => {
 
                 {/* ================= USER ================= */}
 
-                <div className="
+                <Link
+                  to={`/profile/${person.id}`}
+                  aria-label={`View ${person.username || "user"}'s profile`}
+                  className="
                   flex
                   items-center
-                  dark:text-white
                   gap-3
                   min-w-0
                   flex-1
+                  rounded-lg
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-sky-500
                 ">
 
                   {/* Avatar */}
@@ -336,7 +427,8 @@ const PeopleMayKnow = () => {
                       font-semibold
                       text-slate-800
                       dark:text-white
-                      dark:group-hover:text-black
+                      group-hover:text-sky-700
+                      dark:group-hover:text-sky-300
                       truncate
                     ">
                       {person.username}
@@ -353,7 +445,7 @@ const PeopleMayKnow = () => {
 
                   </div>
 
-                </div>
+                  </Link>
 
 
                 {/* ================= CONNECT ================= */}

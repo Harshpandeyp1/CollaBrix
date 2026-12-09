@@ -260,7 +260,7 @@ const ProfileHeader = ({ profile, onEdit, onProfileImageUpdated, onCoverImageUpd
               <img
                 src={profileImage}
                 alt={fullName}
-                className="h-32 w-32 rounded-full border-4 border-white object-cover shadow-lg"
+                className="h-32 w-32 rounded-full border-4 border-white object-cover shadow-lg dark:border-zinc-800"
               />
             ) : (
               <div className="flex h-32 w-32 items-center justify-center rounded-full border-4 border-white bg-linear-to-br from-indigo-500 to-purple-600 text-4xl font-bold text-white shadow-lg dark:bg-black dark:hover:bg-zinc-900 dark:text-white">
@@ -305,7 +305,7 @@ const ProfileHeader = ({ profile, onEdit, onProfileImageUpdated, onCoverImageUpd
         <div className="space-y-3">
 
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
               {displayName}
             </h1>
 
@@ -317,7 +317,7 @@ const ProfileHeader = ({ profile, onEdit, onProfileImageUpdated, onCoverImageUpd
           {/* Show location only if available */}
 
           {location && (
-            <div className="flex items-center gap-2 text-gray-500 text-sm">
+            <div className="flex items-center gap-2 text-gray-500 text-sm dark:text-zinc-400">
 
               <svg
                 className="w-4 h-4"
@@ -355,7 +355,7 @@ const ProfileHeader = ({ profile, onEdit, onProfileImageUpdated, onCoverImageUpd
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-gray-50 text-gray-600 transition-all duration-300 hover:scale-110 hover:bg-indigo-50 hover:text-indigo-600 hover:shadow-md"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-gray-50 text-gray-600 transition-all duration-300 hover:scale-110 hover:bg-indigo-50 hover:text-indigo-600 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-indigo-300"
                 >
                   {SOCIAL_ICONS[type]}
                 </a>

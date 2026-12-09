@@ -162,7 +162,7 @@ const handleViewInterests = (project) => {
 
       {loading ? (
 
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-600 dark:text-zinc-400">
           Loading projects...
         </p>
 
@@ -216,7 +216,7 @@ const handleViewInterests = (project) => {
 
       ) : (
 
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-600 dark:text-zinc-400">
           No project data found.
         </p>
 

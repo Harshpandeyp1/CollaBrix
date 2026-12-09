@@ -194,6 +194,7 @@ const FeaturedSection = ({ userId }) => {
               className="
                 text-sm
                 text-gray-400
+                dark:text-zinc-400
               "
             >
               Manage your featured items.
@@ -247,6 +248,7 @@ const FeaturedSection = ({ userId }) => {
             className="
               text-sm
               text-gray-600
+              dark:text-zinc-400
             "
           >
             Loading featured items...
@@ -330,6 +332,7 @@ const FeaturedSection = ({ userId }) => {
             className="
               text-sm
               text-gray-600
+              dark:text-zinc-400
             "
           >
             No featured data found.

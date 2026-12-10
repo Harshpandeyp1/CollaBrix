@@ -269,15 +269,15 @@ const Landing = () => {
         </div>
       </section>
 
-      <footer id="contact" className="bg-sky-950 text-sky-200 text-sm py-6 px-4 md:px-8 relative z-30">
+      <footer id="contact" className="relative z-30 border-t border-sky-900/40 bg-linear-to-r from-sky-950 via-slate-950 to-indigo-950 px-4 py-6 text-sm text-sky-100 dark:border-zinc-800 dark:from-black dark:via-zinc-950 dark:to-slate-950 dark:text-zinc-200 md:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="font-extrabold text-white tracking-wide">collaBRIX</span>
-            <span className="text-sky-300/70">© {new Date().getFullYear()}</span>
+            <span className="text-sky-300/70 dark:text-zinc-500">© {new Date().getFullYear()}</span>
           </div>
-          <nav aria-label="Footer navigation" className="flex items-center gap-5 text-xs text-sky-300/80">
-            <a href="#about" className="hover:text-white transition">About</a>
-            <a href="#features" className="hover:text-white transition">How It Works</a>
+          <nav aria-label="Footer navigation" className="flex items-center gap-5 text-xs text-sky-200/80 dark:text-zinc-400">
+            <a href="#about" className="transition hover:text-white">About</a>
+            <a href="#features" className="transition hover:text-white">How It Works</a>
           </nav>
         </div>
       </footer>

@@ -274,13 +274,6 @@ const Mainpage = () => {
                     Ad Choices
                   </Link>
 
-                  <Link
-                    to="/explore"
-                    className="hover:text-sky-600 hover:underline transition-colors"
-                  >
-                    Projects
-                  </Link>
-
                 </div>
 
                 {/* Brand Copyright */}

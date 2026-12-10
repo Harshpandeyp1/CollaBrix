@@ -8,7 +8,6 @@ import {
   CheckCheck,
   RefreshCw,
   Inbox,
-  Filter,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../Components/Navbar.jsx";
@@ -16,7 +15,6 @@ import {
   getNotifications,
   markNotificationAsRead,
 } from "../Services/Notification.js";
-import ProfileCard from "../Components/ProfileCard.jsx";
 
 // Helper for relative timestamps
 const formatRelativeTime = (timestamp) => {

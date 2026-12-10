@@ -156,7 +156,7 @@ useEffect(() => {
         prev.filter((interest)=>interest.id!==interestId)
     );
       
-    }catch(err){
+    }catch(error){
       console.error("Failed to remove interest:", error);
 
        alert(

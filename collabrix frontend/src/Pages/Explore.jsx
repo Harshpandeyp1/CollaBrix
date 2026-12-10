@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Code2, Lightbulb, Search, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Code2, Lightbulb, Sparkles, Users } from "lucide-react";
 import ProjectCard from "../Components/ProjectCard";
 import PublicNavbar from "../Components/PublicNavbar";
-import { getProfile } from "../Services/Profile";
 import { getAllPosts } from "../Services/Post";
 import { getDiscoveryProjects } from "../Services/Project";
+
+const SHOWCASE_ITEM_LIMIT = 2;
 
 const getItems = (response, keys) => {
   if (Array.isArray(response)) return response;
@@ -40,11 +41,14 @@ const Explore = () => {
   const [loading, setLoading] = useState(true);
   const [loadErrors, setLoadErrors] = useState([]);
   const [activeFilter, setActiveFilter] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isAuthenticated, setIsAuthenticated] = useState(() =>
-    Boolean(localStorage.getItem("token"))
+  const showcaseIdeas = useMemo(
+    () => ideas.slice(0, SHOWCASE_ITEM_LIMIT),
+    [ideas]
   );
-  const [currentUserId, setCurrentUserId] = useState(null);
+  const showcaseProjects = useMemo(
+    () => projects.slice(0, SHOWCASE_ITEM_LIMIT),
+    [projects]
+  );
 
   const loadDiscovery = useCallback(async () => {
     setLoading(true);
@@ -84,60 +88,37 @@ const Explore = () => {
     loadDiscovery();
   }, [loadDiscovery]);
 
-  useEffect(() => {
-    const hasToken = Boolean(localStorage.getItem("token"));
-    setIsAuthenticated(hasToken);
-    if (!hasToken) return undefined;
-
-    let active = true;
-    getProfile()
-      .then((profile) => {
-        if (active) setCurrentUserId(profile.id);
-      })
-      .catch((error) => {
-        console.error("Failed to load current user for Explore:", error);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
   const filteredItems = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    const items = [
+    return [
       ...(activeFilter !== "idea"
-        ? projects.map((project) => ({ kind: "project", item: project }))
+        ? showcaseProjects.map((project) => ({ kind: "project", item: project }))
         : []),
       ...(activeFilter !== "project"
-        ? ideas.map((idea) => ({ kind: "idea", item: idea }))
+        ? showcaseIdeas.map((idea) => ({ kind: "idea", item: idea }))
         : []),
     ];
-
-    if (!query) return items;
-
-    return items.filter(({ kind, item }) => {
-      const searchableFields =
-        kind === "project"
-          ? [item.title, item.description, item.techStack]
-          : [item.title, item.description, getIdeaAuthor(item)];
-
-      return searchableFields.some((field) =>
-        (Array.isArray(field) ? field.join(" ") : String(field || ""))
-          .toLowerCase()
-          .includes(query)
-      );
-    });
-  }, [activeFilter, ideas, projects, searchQuery]);
+  }, [activeFilter, showcaseIdeas, showcaseProjects]);
 
   const filters = [
-    { key: "all", label: "Everything", count: ideas.length + projects.length },
-    { key: "project", label: "Projects", count: projects.length },
-    { key: "idea", label: "Ideas", count: ideas.length },
+    { key: "all", label: "Everything", count: showcaseIdeas.length + showcaseProjects.length },
+    { key: "project", label: "Projects", count: showcaseProjects.length },
+    { key: "idea", label: "Ideas", count: showcaseIdeas.length },
   ];
 
   return (
     <div className="light-mode-page isolate min-h-screen overflow-x-hidden bg-[#FDFBD4] text-slate-900">
+      <style>{`
+        @keyframes explore-card-enter {
+          from { opacity: 0; transform: translateY(16px) scale(0.985); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .explore-card-enter {
+          animation: explore-card-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .explore-card-enter { animation: none; }
+        }
+      `}</style>
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <svg
           className="absolute inset-0 h-full w-full text-indigo-900/10"
@@ -182,7 +163,7 @@ const Explore = () => {
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              Explore student projects and fresh ideas from the community. Browse freely, then sign in when you’re ready to join in.
+              Preview a couple of student projects and ideas from the community. Sign in to browse everything and join in.
             </p>
             <Link
               to="/login"
@@ -211,7 +192,7 @@ const Explore = () => {
                   className="rounded-xl border border-sky-100 bg-sky-50/80 p-4 text-left transition hover:-translate-y-0.5 hover:bg-sky-50"
                 >
                   <Code2 size={18} className="text-sky-600" />
-                  <p className="mt-3 text-2xl font-black text-slate-900">{projects.length}</p>
+                  <p className="mt-3 text-2xl font-black text-slate-900">{showcaseProjects.length}</p>
                   <p className="text-xs font-semibold text-slate-500">Projects to explore</p>
                 </button>
                 <button
@@ -220,7 +201,7 @@ const Explore = () => {
                   className="rounded-xl border border-emerald-100 bg-emerald-50/80 p-4 text-left transition hover:-translate-y-0.5 hover:bg-emerald-50"
                 >
                   <Lightbulb size={18} className="text-emerald-600" />
-                  <p className="mt-3 text-2xl font-black text-slate-900">{ideas.length}</p>
+                  <p className="mt-3 text-2xl font-black text-slate-900">{showcaseIdeas.length}</p>
                   <p className="text-xs font-semibold text-slate-500">Ideas taking shape</p>
                 </button>
               </div>
@@ -263,18 +244,6 @@ const Explore = () => {
                 </button>
               ))}
             </div>
-
-            <label className="flex w-full items-center gap-2 rounded-xl border border-slate-200 bg-white/90 px-3.5 py-2.5 text-slate-400 shadow-sm sm:max-w-xs dark:border-zinc-700 dark:bg-zinc-900">
-              <Search size={17} aria-hidden="true" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search ideas and projects"
-                aria-label="Search ideas and projects"
-                className="w-full border-0 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-white"
-              />
-            </label>
           </div>
 
           {loadErrors.length > 0 && (
@@ -301,34 +270,34 @@ const Explore = () => {
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900/70">
               <Lightbulb className="mx-auto mb-3 text-amber-500" size={30} aria-hidden="true" />
               <h2 className="text-lg font-bold text-slate-800 dark:text-white">
-                {searchQuery ? "No matches found" : "Nothing to explore just yet"}
+                Nothing to explore just yet
               </h2>
               <p className="mt-2 text-sm text-slate-500 dark:text-zinc-400">
-                {searchQuery
-                  ? "Try a different search or browse another category."
-                  : "Check back soon for fresh ideas and projects from the community."}
+                Check back soon for fresh ideas and projects from the community.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2">
               {filteredItems.map(({ kind, item }, index) => {
                 const itemId = item.id ?? item._id ?? `${kind}-${index}`;
 
                 if (kind === "project") {
                   return (
-                    <ProjectCard
-                      key={`project-${itemId}`}
-                      project={item}
-                      currentUserId={currentUserId}
-                      readOnly={!isAuthenticated}
-                    />
+                    <div
+                      key={`${activeFilter}-project-${itemId}`}
+                      className="explore-card-enter h-full"
+                      style={{ animationDelay: `${index * 90}ms` }}
+                    >
+                      <ProjectCard project={item} readOnly />
+                    </div>
                   );
                 }
 
                 return (
                   <article
-                    key={`idea-${itemId}`}
-                    className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
+                    key={`${activeFilter}-idea-${itemId}`}
+                    style={{ animationDelay: `${index * 90}ms` }}
+                    className="explore-card-enter flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-700">
@@ -344,23 +313,12 @@ const Explore = () => {
                     <p className="mt-2 flex-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
                       {item.description || "No description provided yet."}
                     </p>
-                    {isAuthenticated ? (
-                      (item.id ?? item._id) != null && (
-                        <Link
-                          to={`/ideas/${item.id ?? item._id}`}
-                          className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50/60 px-3 py-2.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-300 dark:hover:bg-sky-950/50"
-                        >
-                          View idea <ArrowRight size={14} />
-                        </Link>
-                      )
-                    ) : (
-                      <Link
-                        to="/login"
-                        className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
-                      >
-                        Sign in to interact <ArrowRight size={14} />
-                      </Link>
-                    )}
+                    <Link
+                      to="/login"
+                      className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
+                    >
+                      Sign in to view idea <ArrowRight size={14} />
+                    </Link>
                   </article>
                 );
               })}
@@ -369,13 +327,13 @@ const Explore = () => {
         </section>
       </main>
 
-      <footer className="relative z-10 bg-sky-950 px-4 py-6 text-sm text-sky-200 sm:px-6">
+      <footer className="relative z-10 border-t border-sky-900/40 bg-linear-to-r from-sky-950 via-slate-950 to-indigo-950 px-4 py-6 text-sm text-sky-100 dark:border-zinc-800 dark:from-black dark:via-zinc-950 dark:to-slate-950 dark:text-zinc-200 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex items-center gap-2">
             <span className="font-extrabold tracking-wide text-white">collaBRIX</span>
-            <span className="text-sky-300/70">© {new Date().getFullYear()}</span>
+            <span className="text-sky-300/70 dark:text-zinc-500">© {new Date().getFullYear()}</span>
           </div>
-          <nav aria-label="Footer navigation" className="flex items-center gap-5 text-xs text-sky-300/80">
+          <nav aria-label="Footer navigation" className="flex items-center gap-5 text-xs text-sky-200/80 dark:text-zinc-400">
             <Link to="/" className="transition hover:text-white">Home</Link>
             <Link to="/login" className="transition hover:text-white">Join the community</Link>
           </nav>

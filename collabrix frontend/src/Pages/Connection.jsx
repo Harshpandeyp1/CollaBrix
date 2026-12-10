@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
 import {
-  UserPlus,
   Users,
   UserCheck,
   UserX,

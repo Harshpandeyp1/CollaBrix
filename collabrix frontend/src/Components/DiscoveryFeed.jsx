@@ -630,8 +630,6 @@ return (
           const isCommentsOpen = openCommentsFor === postId;
           const postComments = comments[postId] || [];
 
-          const isInterested = interestedItems[projectId] || false;
-
           const commentCount =
             commentCounts[postId] ?? post.commentCount ?? 0;
 

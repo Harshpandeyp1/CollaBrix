@@ -1,20 +1,8 @@
 import React from 'react'
-import { useNavigate } from 'react-router-dom'
-import { getProfileImageUrl } from '../Services/Profile.js'
-
-const getInitials = (name) =>
-  name
-    ?.trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase())
-    .join('') || '?'
 
 const DashboardHeader = ({ profile, onShareIdea, onCreateProject }) => {
-  const navigate = useNavigate()
   const displayName =
     profile?.fullName || profile?.name || profile?.username || 'there'
-  const profileImage = getProfileImageUrl(profile)
 
   return (
     <section>

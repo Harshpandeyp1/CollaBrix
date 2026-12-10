@@ -281,7 +281,6 @@ const ProfilePageContent = () => {
                   <Link to="/footer-info#help" className="transition-colors hover:text-sky-600 hover:underline">Help Center</Link>
                   <Link to="/footer-info#privacy" className="transition-colors hover:text-sky-600 hover:underline">Privacy &amp; Terms</Link>
                   <Link to="/footer-info#ad-choices" className="transition-colors hover:text-sky-600 hover:underline">Ad Choices</Link>
-                  <Link to="/explore" className="transition-colors hover:text-sky-600 hover:underline">Projects</Link>
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-slate-200/60 pt-3 text-[11px] dark:border-slate-700/60">
                   <span className="font-semibold text-slate-700 dark:text-slate-200">Collabrix</span>

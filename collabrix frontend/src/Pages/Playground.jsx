@@ -4,8 +4,6 @@ import {
   Code2,
   FolderGit2,
   ArrowRight,
-  Sparkles,
-  Inbox,
   AlertCircle,
   ShieldCheck,
   Layers,

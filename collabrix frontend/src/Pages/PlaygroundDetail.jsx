@@ -10,8 +10,6 @@ import Members from "../Components/Playground/Members";
 import Milestones from "../Components/Playground/Milestones";
 import { useParams, useNavigate } from "react-router-dom";
 import {
-  FolderGit2,
-  Code2,
   CalendarDays,
   MessageSquare,
   CheckSquare,

@@ -3,10 +3,8 @@ package com.example.collabrix.backend.mapper;
 import com.example.collabrix.backend.Dto.profile.profileDto;
 import com.example.collabrix.backend.Dto.profile.updateprofilereq;
 import com.example.collabrix.backend.Entity.UserEntity;
+import com.example.collabrix.backend.util.MediaUrlResolver;
 import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
-import java.util.Collections;
 
 @Component
 public class ProfileMapper {
@@ -32,51 +30,10 @@ public class ProfileMapper {
                 // Skills
                 .skills(user.getSkills())
 
-                .profileImage(resolveMediaUrl(user.getProfileImage()))
-                .coverImage(resolveMediaUrl(user.getCoverImage()))
+                .profileImage(MediaUrlResolver.resolve(user.getProfileImage()))
+                .coverImage(MediaUrlResolver.resolve(user.getCoverImage()))
                 .build();
     }
-
-
-    // =========================================
-    // RESOLVE MEDIA URL
-    // =========================================
-
-    private static String resolveMediaUrl(String path) {
-
-        if (path == null || path.isBlank()) {
-            return path;
-        }
-
-        if (path.startsWith("http://") || path.startsWith("https://")) {
-            return path;
-        }
-
-        if (path.startsWith("/uploads/")) {
-
-            String mediaPath =
-                    path.replaceFirst("^/uploads/", "/api/media/");
-
-            return ServletUriComponentsBuilder
-                    .fromCurrentContextPath()
-                    .path(mediaPath)
-                    .toUriString();
-        }
-
-        if (path.startsWith("uploads/")) {
-
-            String mediaPath =
-                    path.replaceFirst("^uploads/", "/api/media/");
-
-            return ServletUriComponentsBuilder
-                    .fromCurrentContextPath()
-                    .path(mediaPath)
-                    .toUriString();
-        }
-
-        return path;
-    }
-
 
     // =========================================
     // DTO → ENTITY
@@ -99,4 +56,3 @@ public class ProfileMapper {
         user.setSkills(dto.getSkills());
     }
 }
-

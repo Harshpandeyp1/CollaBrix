@@ -24,6 +24,8 @@ public class IdeaEntity {
     @Column(length = 2000)
     private String description;
 
+    private String image;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;

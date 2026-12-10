@@ -14,6 +14,18 @@ public interface UserRepo extends JpaRepository<UserEntity,Long> {
     boolean existsByUsername(String username);
     List<UserEntity>findTop10ByIdNot(Long userId);
     List<UserEntity> findAllByIdNot(Long id);
+
+    @Query("""
+        SELECT u FROM UserEntity u
+        WHERE u.id <> :currentUserId
+          AND NOT EXISTS (
+              SELECT c.id FROM ConnectionEntity c
+              WHERE (c.sender.id = :currentUserId AND c.receiver.id = u.id)
+                 OR (c.receiver.id = :currentUserId AND c.sender.id = u.id)
+          )
+    """)
+    List<UserEntity> findSuggestedUsers(@Param("currentUserId") Long currentUserId);
+
     List<UserEntity> findTop10ByIdNotAndUsernameContainingIgnoreCaseOrIdNotAndFullNameContainingIgnoreCase(
             Long id1,
             String username,

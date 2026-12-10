@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -35,6 +36,8 @@ public class PostService {
     private final CommentRepo commentRepo;
 
     private final PostLikeRepo postLikeRepo;
+
+    private final fileStorageService fileStorageService;
 
     private UserEntity getCurrentUser(){
         Authentication authentication= SecurityContextHolder.getContext().getAuthentication();
@@ -57,14 +60,22 @@ public class PostService {
         return post;
     }
     @Transactional
-
     public PostDto createPost(CreatePost request) {
+        return createPost(request, null);
+    }
+
+    @Transactional
+    public PostDto createPost(CreatePost request, MultipartFile bannerFile) {
 
         UserEntity currentUser = getCurrentUser();
 
         Post post = postMapper.toEntity(request);
 
         post.setUser(currentUser);
+
+        if (bannerFile != null && !bannerFile.isEmpty()) {
+            post.setBannerImage(fileStorageService.savePostImage(bannerFile));
+        }
 
         // If this post is associated with a project
         if (request.getProjectId() != null) {
@@ -116,20 +127,25 @@ public class PostService {
     }
     @Transactional
     public PostDto updatePost(Long id, UpdatePost request) {
+        return updatePost(id, request, null);
+    }
+
+    @Transactional
+    public PostDto updatePost(Long id, UpdatePost request, MultipartFile bannerFile) {
 
         Post post = getPostForCurrentUser(id);
 
         postMapper.updateEntityFromDto(request, post);
+
+        if (bannerFile != null && !bannerFile.isEmpty()) {
+            post.setBannerImage(fileStorageService.savePostImage(bannerFile));
+        }
 
         if (request.getProjectId() != null) {
 
             Project project = projectRepo.findById(request.getProjectId())
                     .orElseThrow(() ->
                             new ResourceNotFoundException("Project not found"));
-
-            UserEntity currentUser = getCurrentUser();
-
-
 
             post.setProject(project);
 
@@ -140,6 +156,14 @@ public class PostService {
 
         Post updated = postRepository.save(post);
 
+        return postMapper.toDto(updated);
+    }
+
+    @Transactional
+    public PostDto uploadPostImage(Long id, MultipartFile bannerFile) {
+        Post post = getPostForCurrentUser(id);
+        post.setBannerImage(fileStorageService.savePostImage(bannerFile));
+        Post updated = postRepository.save(post);
         return postMapper.toDto(updated);
     }
     @Transactional

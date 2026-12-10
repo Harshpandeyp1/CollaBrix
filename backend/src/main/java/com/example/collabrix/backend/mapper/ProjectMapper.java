@@ -4,9 +4,11 @@ import com.example.collabrix.backend.Dto.Project.CreateProject;
 import com.example.collabrix.backend.Dto.Project.ProjectDto;
 import com.example.collabrix.backend.Dto.Project.UpdateProject;
 import com.example.collabrix.backend.Entity.Project;
+import com.example.collabrix.backend.util.MediaUrlResolver;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.Named;
 
 import java.util.List;
 
@@ -30,6 +32,7 @@ public interface ProjectMapper {
 
 
     @Mapping(source = "user.id", target = "userId")
+    @Mapping(source = "image", target = "image", qualifiedByName = "resolveMediaUrl")
     ProjectDto toDto(Project project);
     List<ProjectDto> toDtoList(List<Project> projects);
 
@@ -51,4 +54,9 @@ public interface ProjectMapper {
             UpdateProject request,
             @MappingTarget Project project
     );
+
+    @Named("resolveMediaUrl")
+    default String resolveMediaUrl(String path) {
+        return MediaUrlResolver.resolve(path);
+    }
 }

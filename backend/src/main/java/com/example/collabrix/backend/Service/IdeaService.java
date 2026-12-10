@@ -6,11 +6,13 @@ import com.example.collabrix.backend.Dto.Idea.UpdateIdeaDto;
 import com.example.collabrix.backend.Entity.*;
 import com.example.collabrix.backend.Enum.InterestStatus;
 import com.example.collabrix.backend.Repository.*;
+import com.example.collabrix.backend.util.MediaUrlResolver;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -24,6 +26,7 @@ public class IdeaService {
     private final ProjectInterestRepo projectInterestRepo;
     private final UserRepo userRepo;
     private final ProjectActivityRepository activityRepository;
+    private final fileStorageService fileStorageService;
 
 
     // Get logged-in user from JWT
@@ -88,6 +91,13 @@ public class IdeaService {
     public IdeaDto createIdea(
             Long projectId,
             CreateIdeaDto request) {
+        return createIdea(projectId, request, null);
+    }
+
+    public IdeaDto createIdea(
+            Long projectId,
+            CreateIdeaDto request,
+            MultipartFile imageFile) {
 
         UserEntity currentUser = getCurrentUser();
 
@@ -104,11 +114,16 @@ public class IdeaService {
             );
         }
 
+        String imagePath = null;
+        if (imageFile != null && !imageFile.isEmpty()) {
+            imagePath = fileStorageService.saveIdeaImage(imageFile);
+        }
 
         IdeaEntity idea =
                 IdeaEntity.builder()
                         .title(request.getTitle().trim())
                         .description(request.getDescription())
+                        .image(imagePath)
                         .project(project)
                         .createdBy(currentUser)
                         .build();
@@ -156,16 +171,55 @@ public class IdeaService {
                 .id(idea.getId())
                 .title(idea.getTitle())
                 .description(idea.getDescription())
+                .image(MediaUrlResolver.resolve(idea.getImage()))
                 .createdById(creator.getId())
                 .createdByUsername(creator.getUsername())
-                .createdByProfileImage(creator.getProfileImage())
+                .createdByProfileImage(MediaUrlResolver.resolve(creator.getProfileImage()))
                 .createdAt(idea.getCreatedAt())
                 .build();
     }
+
     public IdeaDto updateIdea(
             Long ideaId,
             UpdateIdeaDto request) {
+        return updateIdea(ideaId, request, null);
+    }
 
+    public IdeaDto updateIdea(
+            Long ideaId,
+            UpdateIdeaDto request,
+            MultipartFile imageFile) {
+
+        IdeaEntity idea = verifyCanModifyIdea(ideaId);
+
+        if (request.getTitle() != null &&
+                !request.getTitle().trim().isEmpty()) {
+
+            idea.setTitle(request.getTitle().trim());
+        }
+
+        if (request.getDescription() != null) {
+            idea.setDescription(request.getDescription());
+        }
+
+        if (imageFile != null && !imageFile.isEmpty()) {
+            idea.setImage(fileStorageService.saveIdeaImage(imageFile));
+        }
+
+        IdeaEntity updated =
+                ideaRepository.save(idea);
+
+        return toDto(updated);
+    }
+
+    public IdeaDto uploadIdeaImage(Long ideaId, MultipartFile imageFile) {
+        IdeaEntity idea = verifyCanModifyIdea(ideaId);
+        idea.setImage(fileStorageService.saveIdeaImage(imageFile));
+        IdeaEntity updated = ideaRepository.save(idea);
+        return toDto(updated);
+    }
+
+    private IdeaEntity verifyCanModifyIdea(Long ideaId) {
         UserEntity currentUser = getCurrentUser();
 
         IdeaEntity idea =
@@ -196,20 +250,7 @@ public class IdeaService {
             );
         }
 
-        if (request.getTitle() != null &&
-                !request.getTitle().trim().isEmpty()) {
-
-            idea.setTitle(request.getTitle().trim());
-        }
-
-        if (request.getDescription() != null) {
-            idea.setDescription(request.getDescription());
-        }
-
-        IdeaEntity updated =
-                ideaRepository.save(idea);
-
-        return toDto(updated);
+        return idea;
     }
     public void deleteIdea(Long ideaId) {
 

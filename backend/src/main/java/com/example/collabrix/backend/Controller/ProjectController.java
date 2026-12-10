@@ -8,8 +8,10 @@ import com.example.collabrix.backend.Service.ProjectService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -19,11 +21,28 @@ import java.util.List;
 public class ProjectController {
     private final ProjectService projectService;
 
-    @PostMapping("")
+    @PostMapping(value = "", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<ProjectDto>> createProject(
             @Valid @RequestBody CreateProject request
     ) {
         ProjectDto createdProject = projectService.createProject(request);
+        ApiResponse<ProjectDto> response = new ApiResponse<>(
+                true,
+                "Project created successfully",
+                createdProject
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<ProjectDto>> createProjectWithImage(
+            @Valid @ModelAttribute CreateProject request,
+            @RequestParam(value = "file", required = false) MultipartFile file,
+            @RequestParam(value = "image", required = false) MultipartFile image
+    ) {
+        MultipartFile uploadedImage = (file != null && !file.isEmpty()) ? file : image;
+        ProjectDto createdProject = projectService.createProject(request, uploadedImage);
         ApiResponse<ProjectDto> response = new ApiResponse<>(
                 true,
                 "Project created successfully",
@@ -92,7 +111,7 @@ public class ProjectController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<ProjectDto>> updateProject(
             @PathVariable Long id,
             @Valid @RequestBody UpdateProject request
@@ -102,6 +121,43 @@ public class ProjectController {
         ApiResponse<ProjectDto> response = new ApiResponse<>(
                 true,
                 "Project updated successfully",
+                updatedProject
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<ProjectDto>> updateProjectWithImage(
+            @PathVariable Long id,
+            @Valid @ModelAttribute UpdateProject request,
+            @RequestParam(value = "file", required = false) MultipartFile file,
+            @RequestParam(value = "image", required = false) MultipartFile image
+    ) {
+        MultipartFile uploadedImage = (file != null && !file.isEmpty()) ? file : image;
+        ProjectDto updatedProject = projectService.updateProject(id, request, uploadedImage);
+
+        ApiResponse<ProjectDto> response = new ApiResponse<>(
+                true,
+                "Project updated successfully",
+                updatedProject
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping(value = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<ProjectDto>> uploadProjectImage(
+            @PathVariable Long id,
+            @RequestParam(value = "file", required = false) MultipartFile file,
+            @RequestParam(value = "image", required = false) MultipartFile image
+    ) {
+        MultipartFile uploadedImage = (file != null && !file.isEmpty()) ? file : image;
+        ProjectDto updatedProject = projectService.uploadProjectImage(id, uploadedImage);
+
+        ApiResponse<ProjectDto> response = new ApiResponse<>(
+                true,
+                "Project image uploaded successfully",
                 updatedProject
         );
 

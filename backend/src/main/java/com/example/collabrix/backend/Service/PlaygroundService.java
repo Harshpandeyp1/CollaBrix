@@ -9,6 +9,7 @@ import com.example.collabrix.backend.Enum.InterestStatus;
 import com.example.collabrix.backend.Repository.ProjectInterestRepo;
 import com.example.collabrix.backend.Repository.ProjectRepo;
 import com.example.collabrix.backend.Repository.UserRepo;
+import com.example.collabrix.backend.util.MediaUrlResolver;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -54,7 +55,7 @@ import java.util.List;
                      .description(project.getDescription())
                      .techStack(project.getTechStack())
                      .githubUrl(project.getGithubUrl())
-                     .image(project.getImage())
+                     .image(MediaUrlResolver.resolve(project.getImage()))
                      .teamSize(project.getTeamSize())
                      .status(project.getStatus())
                      .ownerUsername(project.getUser().getUsername())
@@ -87,7 +88,7 @@ import java.util.List;
                  .description(project.getDescription())
                  .techStack(project.getTechStack())
                  .githubUrl(project.getGithubUrl())
-                 .image(project.getImage())
+                 .image(MediaUrlResolver.resolve(project.getImage()))
                  .teamSize(project.getTeamSize())
                  .status(project.getStatus())
                  .ownerUsername(project.getUser().getUsername())

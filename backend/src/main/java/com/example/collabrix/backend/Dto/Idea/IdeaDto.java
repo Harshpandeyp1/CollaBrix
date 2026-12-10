@@ -17,6 +17,8 @@ public class IdeaDto {
 
     private String description;
 
+    private String image;
+
     private Long createdById;
 
     private String createdByUsername;

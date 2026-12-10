@@ -7,6 +7,7 @@ import com.example.collabrix.backend.Dto.Project.ProjectDto;
 import com.example.collabrix.backend.Entity.Post;
 import com.example.collabrix.backend.Entity.UserEntity;
 import com.example.collabrix.backend.Entity.Project;
+import com.example.collabrix.backend.util.MediaUrlResolver;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -52,7 +53,7 @@ public class PostMapper {
                 .duration(post.getDuration())
                 .githubUrl(post.getGithubUrl())
                 .demoUrl(post.getDemoUrl())
-                .bannerImage(post.getBannerImage())
+                .bannerImage(MediaUrlResolver.resolve(post.getBannerImage()))
                 .tags(post.getTags())
                 .createdAt(post.getCreatedAt())
                 .updatedAt(post.getUpdatedAt())
@@ -60,7 +61,7 @@ public class PostMapper {
                 .userId(user.getId())
                 .username(user.getUsername())
                 .fullName(user.getFullName())
-                .profileImage(user.getProfileImage())
+                .profileImage(MediaUrlResolver.resolve(user.getProfileImage()))
 
                 .projectId(
                         post.getProject() != null
@@ -119,7 +120,7 @@ public class PostMapper {
         dto.setTechStack(project.getTechStack());
         dto.setGithubUrl(project.getGithubUrl());
         dto.setLiveUrl(project.getLiveUrl());
-        dto.setImage(project.getImage());
+        dto.setImage(MediaUrlResolver.resolve(project.getImage()));
         dto.setStatus(project.getStatus());
         dto.setLookingForCollaborators(
                 project.isLookingForCollaborators()

@@ -1,4 +1,3 @@
-import axios from 'axios';
 import api from '../Services/api';
 export const getFeatured= async () => {
     const response = await api.get('/featured');

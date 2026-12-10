@@ -47,7 +47,14 @@ function AppRoutes() {
    <div className={`min-h-screen text-slate-900 transition-colors dark:text-white ${isAuthenticatedPage ? "authenticated-texture" : "bg-[#FDFBD4] dark:bg-black"}`}>
      <Routes>
        <Route path="/" element={<Landing />} />
-       <Route path="/explore" element={<Explore />} />
+       <Route
+         path="/explore"
+         element={
+           localStorage.getItem('token')
+             ? <Navigate to="/Project" replace />
+             : <Explore />
+         }
+       />
        <Route path="/login" element={<Login />} />
        <Route path="/reset-password" element={<Login />} />
        <Route element={<RequireAuth />}>

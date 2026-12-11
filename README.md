@@ -15,20 +15,23 @@ It combines professional profiles, networking, project discovery, task managemen
 
 Showcase of the Collabrix landing page.
 
-![Collabrix Landing Page](docs/images/landing-page.png)
+<img width="1853" height="830" alt="Screenshot 2026-12-11 221930" src="https://github.com/user-attachments/assets/da33bdaa-3a92-49b8-aab6-f79ec9e5a1a9" />
+
 
 ### 📊 Dashboard
 
 Discover projects, explore opportunities to collaborate, and connect with other developers.
 
-<img width="1898" height="916" alt="Screenshot 2026-07-23 172839" src="https://github.com/user-attachments/assets/a5691427-9252-48da-b480-14a554026443" />
+<img width="1879" height="919" alt="Screenshot 2026-09-11 230311" src="https://github.com/user-attachments/assets/1f103bef-abeb-4948-b5f3-be7338f69253" />
+
 
 
 ### 🔔 Notifications
 
 Stay updated with connection requests, project interests, and task assignments.
 
-![Collabrix Notifications](docs/images/notifications.png)
+<img width="1910" height="902" alt="Screenshot 2026-09-11 230630" src="https://github.com/user-attachments/assets/1d5e6dfa-f887-4bdd-9c39-0977535d88c9" />
+
 
 ---
 
